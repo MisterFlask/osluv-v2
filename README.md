@@ -56,7 +56,13 @@ The workflow asks GitHub where the site is served and builds for that address, s
 python3 build.py --pages https://misterflask.github.io/osluv-v2
 ```
 
-That writes `dist/pages`. A Pages site can answer for one custom domain only, so this layout cannot by itself serve both `www.osluv.org` and `reports.osluv.org`; the separate `dist/www` and `dist/reports` builds are for hosting them under their own names.
+That writes `dist/pages`. To confirm the published site serves exactly that, file by file:
+
+```bash
+python3 scripts/check_deployment.py dist/pages https://misterflask.github.io/osluv-v2
+```
+
+A Pages site can answer for one custom domain only, so this layout cannot by itself serve both `www.osluv.org` and `reports.osluv.org`; the separate `dist/www` and `dist/reports` builds are for hosting them under their own names.
 
 ## Publishing a report
 
