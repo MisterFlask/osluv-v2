@@ -1,0 +1,681 @@
+{
+ "base": "https://reports.osluv.org/",
+ "captured_at": "2026-11-30T22:20:22Z",
+ "entries": [
+  {
+   "url": "https://reports.osluv.org/",
+   "found_in": "seed",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 8848,
+   "sha256": "96013438de7de434306d9bd1fb479beb24527f006531df60a0507eec7285790b",
+   "path": "files/index.html"
+  },
+  {
+   "url": "https://reports.osluv.org/404.html",
+   "found_in": "seed",
+   "probe": true,
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 68,
+   "sha256": "9a625ffd35866aaca71335559950fbe21a51f6b5c6474f61df05efaa81e78fcd",
+   "path": "files/404.html"
+  },
+  {
+   "url": "https://reports.osluv.org/about/",
+   "found_in": "directory probe",
+   "probe": true,
+   "status": 403,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 425,
+   "sha256": "b01948607a35963285bba9657535b2bd5f0603c04f169393afb8b39c254c25a1",
+   "error_body": "errors/403-b01948607a35.body"
+  },
+  {
+   "url": "https://reports.osluv.org/about/process",
+   "found_in": "https://reports.osluv.org/",
+   "status": 301,
+   "content_type": "text/html",
+   "bytes": 441,
+   "sha256": "2ab574b2ae2da18118ddcfc99274aafe6ae534b4275e04799d49a44d6491570d",
+   "location": "https://reports.osluv.org/about/process/"
+  },
+  {
+   "url": "https://reports.osluv.org/about/process/",
+   "found_in": "https://reports.osluv.org/sitemap.xml",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 1756,
+   "sha256": "7435c2d2bd642e71da31948fa1343919a25c0d8335b5bef4e8a47bfed366c1c3",
+   "path": "files/about/process/index.html"
+  },
+  {
+   "url": "https://reports.osluv.org/about/scoring",
+   "found_in": "https://reports.osluv.org/",
+   "status": 301,
+   "content_type": "text/html",
+   "bytes": 441,
+   "sha256": "2ab574b2ae2da18118ddcfc99274aafe6ae534b4275e04799d49a44d6491570d",
+   "location": "https://reports.osluv.org/about/scoring/"
+  },
+  {
+   "url": "https://reports.osluv.org/about/scoring/",
+   "found_in": "https://reports.osluv.org/sitemap.xml",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 1748,
+   "sha256": "8d60896da98ef360c80315098e57e4dbe1831ed2d58b9e31c751b6d5a8112959",
+   "path": "files/about/scoring/index.html"
+  },
+  {
+   "url": "https://reports.osluv.org/assay/",
+   "found_in": "https://reports.osluv.org/sitemap.xml",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 8848,
+   "sha256": "96013438de7de434306d9bd1fb479beb24527f006531df60a0507eec7285790b",
+   "path": "files/assay/index.html"
+  },
+  {
+   "url": "https://reports.osluv.org/assay/1095d225-bc5c-4051-8d4e-338ec263745d/",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 2304,
+   "sha256": "5ec860aa60abc49d1d5234bacdd8cda6ad96916dc396ac4d21a739e2dfde03f6",
+   "path": "files/assay/1095d225-bc5c-4051-8d4e-338ec263745d/index.html"
+  },
+  {
+   "url": "https://reports.osluv.org/assay/1e85a0e8-4704-4e11-afd2-8472ced14c89/",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 2334,
+   "sha256": "4594e7b33663a2fe87e33e03e9f750a8ac2c7de3f9be2c48d4fd82db573ffc61",
+   "path": "files/assay/1e85a0e8-4704-4e11-afd2-8472ced14c89/index.html"
+  },
+  {
+   "url": "https://reports.osluv.org/assay/27c4ca60-0da7-4669-8cc7-36746a06fb62/",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 2339,
+   "sha256": "7567ef4c892935e254dfcc5239fa8efb131259088573fd6cba299e90fe99198d",
+   "path": "files/assay/27c4ca60-0da7-4669-8cc7-36746a06fb62/index.html"
+  },
+  {
+   "url": "https://reports.osluv.org/assay/73960dbb-abb7-45ed-bd57-5c706636ca15/",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 2319,
+   "sha256": "60e12c986bab1a1c855ff625b462ed1d365584eb38021d8bb3bbe099018608b4",
+   "path": "files/assay/73960dbb-abb7-45ed-bd57-5c706636ca15/index.html"
+  },
+  {
+   "url": "https://reports.osluv.org/assay/8971ef4d-984f-421a-850f-aafdfd7fe7ad/",
+   "found_in": "https://reports.osluv.org/rss.xml",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 2304,
+   "sha256": "36545a7730312086d620155204fdcccc5a91d00b9179f7066384790b3e7595c5",
+   "path": "files/assay/8971ef4d-984f-421a-850f-aafdfd7fe7ad/index.html"
+  },
+  {
+   "url": "https://reports.osluv.org/assay/9b03c8ee-745b-467e-a152-e270217ae50b/",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 2354,
+   "sha256": "4fd484badf45a1a76ab5ee0c6d19003ad94249167f3d681725d3faef192d6ad7",
+   "path": "files/assay/9b03c8ee-745b-467e-a152-e270217ae50b/index.html"
+  },
+  {
+   "url": "https://reports.osluv.org/assay/a6117f19-67b5-40ff-a3f9-f5473c85a313/",
+   "found_in": "https://reports.osluv.org/rss.xml",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 2314,
+   "sha256": "49ca9d0f28e12d9e091288fd8c1f58b75f95273db509807119dddca13b2d1b54",
+   "path": "files/assay/a6117f19-67b5-40ff-a3f9-f5473c85a313/index.html"
+  },
+  {
+   "url": "https://reports.osluv.org/assay/b00e6efc-a325-414c-ac2d-85ece848746f/",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 2294,
+   "sha256": "c6925e3c784081855735beb1ae3da245608a14a3217c8ada47d8af62092c786f",
+   "path": "files/assay/b00e6efc-a325-414c-ac2d-85ece848746f/index.html"
+  },
+  {
+   "url": "https://reports.osluv.org/assay/e19b7def-1ae1-47ed-b847-44fb3c231b3f/",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 2319,
+   "sha256": "73c2fb4b996a6b331800cc447f0b09a9d77bfb897fed101f1a18d97755622a76",
+   "path": "files/assay/e19b7def-1ae1-47ed-b847-44fb3c231b3f/index.html"
+  },
+  {
+   "url": "https://reports.osluv.org/assay/f512edd9-08a0-4892-9396-bcf375f0d120/",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 2394,
+   "sha256": "7a5a86f26f7a238743a9f1973b18f3d9d5e35f4d8f1ede11ac119361431df9f3",
+   "path": "files/assay/f512edd9-08a0-4892-9396-bcf375f0d120/index.html"
+  },
+  {
+   "url": "https://reports.osluv.org/atom.xml",
+   "found_in": "seed",
+   "probe": true,
+   "status": 200,
+   "content_type": "text/xml; charset=UTF-8",
+   "bytes": 6377,
+   "sha256": "d08066572c4c63e84acec4d828287be9ea1876fd9e7cfdeac12c9af00ba1a0b9",
+   "last_modified": "Thu, 12 Jun 2025 08:32:10 GMT",
+   "etag": "\"684a908a-18e9\"",
+   "path": "files/atom.xml"
+  },
+  {
+   "url": "https://reports.osluv.org/elasticlunr.min.js",
+   "found_in": "seed",
+   "probe": true,
+   "status": 404,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 425,
+   "sha256": "48b3bc2ba412dbc04a548c3ade2185d7422cb03a904f655ba610df36401fc092",
+   "error_body": "errors/404-48b3bc2ba412.body"
+  },
+  {
+   "url": "https://reports.osluv.org/favicon.ico",
+   "found_in": "seed",
+   "probe": true,
+   "status": 404,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 425,
+   "sha256": "48b3bc2ba412dbc04a548c3ade2185d7422cb03a904f655ba610df36401fc092",
+   "error_body": "errors/404-48b3bc2ba412.body"
+  },
+  {
+   "url": "https://reports.osluv.org/main.css",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "text/css",
+   "bytes": 954,
+   "sha256": "f4c9efd8b66e9f225f2e5f0e75905ceed04717c2b3fbc6954fd9892a01708c4e",
+   "last_modified": "Thu, 12 Jun 2025 08:32:10 GMT",
+   "etag": "\"684a908a-3ba\"",
+   "path": "files/main.css"
+  },
+  {
+   "url": "https://reports.osluv.org/mirror-probe-c5eaa6ba2547",
+   "found_in": "not-found probe",
+   "probe": true,
+   "status": 404,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 425,
+   "sha256": "48b3bc2ba412dbc04a548c3ade2185d7422cb03a904f655ba610df36401fc092",
+   "error_body": "errors/404-48b3bc2ba412.body"
+  },
+  {
+   "url": "https://reports.osluv.org/mirror-probe-c5eaa6ba2547/",
+   "found_in": "not-found probe",
+   "probe": true,
+   "status": 404,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 425,
+   "sha256": "48b3bc2ba412dbc04a548c3ade2185d7422cb03a904f655ba610df36401fc092",
+   "error_body": "errors/404-48b3bc2ba412.body"
+  },
+  {
+   "url": "https://reports.osluv.org/robots.txt",
+   "found_in": "seed",
+   "probe": true,
+   "status": 200,
+   "content_type": "text/plain; charset=UTF-8",
+   "bytes": 80,
+   "sha256": "2f5054cac66061c7823657b696456ed7b1818df632487733c2118b2c8b9136f7",
+   "last_modified": "Thu, 12 Jun 2025 08:32:10 GMT",
+   "etag": "\"684a908a-50\"",
+   "path": "files/robots.txt"
+  },
+  {
+   "url": "https://reports.osluv.org/rss.xml",
+   "found_in": "seed",
+   "probe": true,
+   "status": 200,
+   "content_type": "text/xml; charset=UTF-8",
+   "bytes": 3853,
+   "sha256": "a42aee9bc5da7497cabf6e9dbad83c5e5106b8c12572cc75e0a6d6281dae94f5",
+   "last_modified": "Thu, 12 Jun 2025 01:37:09 GMT",
+   "etag": "\"684a2f45-f0d\"",
+   "path": "files/rss.xml"
+  },
+  {
+   "url": "https://reports.osluv.org/search_index.en.js",
+   "found_in": "seed",
+   "probe": true,
+   "status": 404,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 425,
+   "sha256": "48b3bc2ba412dbc04a548c3ade2185d7422cb03a904f655ba610df36401fc092",
+   "error_body": "errors/404-48b3bc2ba412.body"
+  },
+  {
+   "url": "https://reports.osluv.org/sitemap.xml",
+   "found_in": "seed",
+   "probe": true,
+   "status": 200,
+   "content_type": "text/xml; charset=UTF-8",
+   "bytes": 1596,
+   "sha256": "03c6cf820237d5d0014a3e8b84f2ef405290a4090b3051aeb814b95015032a7d",
+   "last_modified": "Thu, 12 Jun 2025 08:32:10 GMT",
+   "etag": "\"684a908a-63c\"",
+   "path": "files/sitemap.xml"
+  },
+  {
+   "url": "https://reports.osluv.org/static/",
+   "found_in": "directory probe",
+   "probe": true,
+   "status": 403,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 425,
+   "sha256": "b01948607a35963285bba9657535b2bd5f0603c04f169393afb8b39c254c25a1",
+   "error_body": "errors/403-b01948607a35.body"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/",
+   "found_in": "directory probe",
+   "probe": true,
+   "status": 403,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 425,
+   "sha256": "b01948607a35963285bba9657535b2bd5f0603c04f169393afb8b39c254c25a1",
+   "error_body": "errors/403-b01948607a35.body"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/aerolamp%20devkit--27c4ca60-0da7-4669-8cc7-36746a06fb62--R00-spectrum.csv",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "application/octet-stream",
+   "bytes": 63896,
+   "sha256": "3a1600e7c3e575d1421f067952dcf37c7f0a773af6972d4f22fd2718cdd86df7",
+   "last_modified": "Thu, 12 Jun 2025 08:32:11 GMT",
+   "etag": "\"684a908b-f998\"",
+   "path": "files/static/assay/aerolamp devkit--27c4ca60-0da7-4669-8cc7-36746a06fb62--R00-spectrum.csv"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/aerolamp%20devkit--27c4ca60-0da7-4669-8cc7-36746a06fb62--R00.html",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 33071122,
+   "sha256": "95fe1e19956f00506496576bb22f5305b423fcc7851c46dcdf6bcc0837539611",
+   "path": "files/static/assay/aerolamp devkit--27c4ca60-0da7-4669-8cc7-36746a06fb62--R00.html",
+   "too_big_to_parse": true,
+   "external_refs": [
+    "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js",
+    "https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/base-min.css",
+    "https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/pure-min.css",
+    "https://cdn.plot.ly/plotly-2.31.1.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css",
+    "https://polyfill.io/v3/polyfill.min.js?features=es6",
+    "https://www.googletagmanager.com/gtag/js?id=G-4QZC6MRX79"
+   ]
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/aerolamp%20devkit--27c4ca60-0da7-4669-8cc7-36746a06fb62--R00.ies",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "application/octet-stream",
+   "bytes": 21937,
+   "sha256": "09be309dca439360925982c35d3db504b03fb2667a08a97f2393170c4213e3f9",
+   "last_modified": "Thu, 12 Jun 2025 08:32:27 GMT",
+   "etag": "\"684a909b-55b1\"",
+   "path": "files/static/assay/aerolamp devkit--27c4ca60-0da7-4669-8cc7-36746a06fb62--R00.ies"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/beacon--b00e6efc-a325-414c-ac2d-85ece848746f--R00-spectrum.csv",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "application/octet-stream",
+   "bytes": 41093,
+   "sha256": "773fc4526623244a3cdd813ce73210fb71768b97c869533ee045e250332ea9c1",
+   "last_modified": "Thu, 12 Jun 2025 08:32:27 GMT",
+   "etag": "\"684a909b-a085\"",
+   "path": "files/static/assay/beacon--b00e6efc-a325-414c-ac2d-85ece848746f--R00-spectrum.csv"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/beacon--b00e6efc-a325-414c-ac2d-85ece848746f--R00.html",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 22526253,
+   "sha256": "4391731b060fa1585d2f21819e9dc9aa494d506d564c14af3e8bfe1cb3982c72",
+   "path": "files/static/assay/beacon--b00e6efc-a325-414c-ac2d-85ece848746f--R00.html",
+   "too_big_to_parse": true,
+   "external_refs": [
+    "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js",
+    "https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/base-min.css",
+    "https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/pure-min.css",
+    "https://cdn.plot.ly/plotly-2.31.1.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css",
+    "https://polyfill.io/v3/polyfill.min.js?features=es6",
+    "https://www.googletagmanager.com/gtag/js?id=G-4QZC6MRX79"
+   ]
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/beacon--b00e6efc-a325-414c-ac2d-85ece848746f--R00.ies",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "application/octet-stream",
+   "bytes": 20965,
+   "sha256": "591ed7fe657558af32f2c439ac9e86085589b780f1df024f54db9c9747f6cfda",
+   "last_modified": "Thu, 12 Jun 2025 08:32:34 GMT",
+   "etag": "\"684a90a2-51e5\"",
+   "path": "files/static/assay/beacon--b00e6efc-a325-414c-ac2d-85ece848746f--R00.ies"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/lumenizer%20zone--1e85a0e8-4704-4e11-afd2-8472ced14c89--R03-spectrum.csv",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "application/octet-stream",
+   "bytes": 63120,
+   "sha256": "e5c8f6348a5674ed92b768be6ebb1dbc9c8f45099d07846b312df0b4b41511c9",
+   "last_modified": "Thu, 12 Jun 2025 08:32:35 GMT",
+   "etag": "\"684a90a3-f690\"",
+   "path": "files/static/assay/lumenizer zone--1e85a0e8-4704-4e11-afd2-8472ced14c89--R03-spectrum.csv"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/lumenizer%20zone--1e85a0e8-4704-4e11-afd2-8472ced14c89--R03.html",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 24730638,
+   "sha256": "a82f4e8d85195e0bce275a15b138beaaed302f4b083075dc95f94947499cbef1",
+   "path": "files/static/assay/lumenizer zone--1e85a0e8-4704-4e11-afd2-8472ced14c89--R03.html",
+   "too_big_to_parse": true,
+   "external_refs": [
+    "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js",
+    "https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/base-min.css",
+    "https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/pure-min.css",
+    "https://cdn.plot.ly/plotly-2.31.1.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css",
+    "https://polyfill.io/v3/polyfill.min.js?features=es6",
+    "https://www.googletagmanager.com/gtag/js?id=G-4QZC6MRX79"
+   ]
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/lumenizer%20zone--1e85a0e8-4704-4e11-afd2-8472ced14c89--R03.ies",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "application/octet-stream",
+   "bytes": 12055,
+   "sha256": "894779c1053a7e89eda3dfb2512247b647565745844933f195b97b337ed50678",
+   "last_modified": "Thu, 12 Jun 2025 08:32:41 GMT",
+   "etag": "\"684a90a9-2f17\"",
+   "path": "files/static/assay/lumenizer zone--1e85a0e8-4704-4e11-afd2-8472ced14c89--R03.ies"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/nukit%20torch%20r2%203v7--9b03c8ee-745b-467e-a152-e270217ae50b--R00-spectrum.csv",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "application/octet-stream",
+   "bytes": 59248,
+   "sha256": "2989818a494319365658c1f04e2b0e1b85eb531558d5b5cca9704483f95345f3",
+   "last_modified": "Thu, 12 Jun 2025 08:32:41 GMT",
+   "etag": "\"684a90a9-e770\"",
+   "path": "files/static/assay/nukit torch r2 3v7--9b03c8ee-745b-467e-a152-e270217ae50b--R00-spectrum.csv"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/nukit%20torch%20r2%203v7--9b03c8ee-745b-467e-a152-e270217ae50b--R00.html",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 17553210,
+   "sha256": "4734c8e0a6eb7886fe964d5420b9533e745be7eb1cb6693787e1debf66aae5ec",
+   "path": "files/static/assay/nukit torch r2 3v7--9b03c8ee-745b-467e-a152-e270217ae50b--R00.html",
+   "too_big_to_parse": true,
+   "external_refs": [
+    "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js",
+    "https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/base-min.css",
+    "https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/pure-min.css",
+    "https://cdn.plot.ly/plotly-2.31.1.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css",
+    "https://polyfill.io/v3/polyfill.min.js?features=es6",
+    "https://www.googletagmanager.com/gtag/js?id=G-4QZC6MRX79"
+   ]
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/nukit%20torch%20r2%203v7--9b03c8ee-745b-467e-a152-e270217ae50b--R00.ies",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "application/octet-stream",
+   "bytes": 19706,
+   "sha256": "6190e6e7906979ac33312a9037ad57702606d8d96ca54ec3487c207309fa9f69",
+   "last_modified": "Thu, 12 Jun 2025 08:32:45 GMT",
+   "etag": "\"684a90ad-4cfa\"",
+   "path": "files/static/assay/nukit torch r2 3v7--9b03c8ee-745b-467e-a152-e270217ae50b--R00.ies"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/sterilray%20germbuster%20sabre--f512edd9-08a0-4892-9396-bcf375f0d120--R00-spectrum.csv",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "application/octet-stream",
+   "bytes": 47966,
+   "sha256": "0a98b394a5def8610cdb9e3d13c12972c7e699d9dc9dd4e2e774ece4c91d9cdf",
+   "last_modified": "Thu, 12 Jun 2025 08:32:46 GMT",
+   "etag": "\"684a90ae-bb5e\"",
+   "path": "files/static/assay/sterilray germbuster sabre--f512edd9-08a0-4892-9396-bcf375f0d120--R00-spectrum.csv"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/sterilray%20germbuster%20sabre--f512edd9-08a0-4892-9396-bcf375f0d120--R00.html",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 24381294,
+   "sha256": "9e9171c3a47b53516bfe5c9d4a9e08adbda9dc38f4cd94f396ee7438ec20d741",
+   "path": "files/static/assay/sterilray germbuster sabre--f512edd9-08a0-4892-9396-bcf375f0d120--R00.html",
+   "too_big_to_parse": true,
+   "external_refs": [
+    "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js",
+    "https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/base-min.css",
+    "https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/pure-min.css",
+    "https://cdn.plot.ly/plotly-2.31.1.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css",
+    "https://polyfill.io/v3/polyfill.min.js?features=es6",
+    "https://www.googletagmanager.com/gtag/js?id=G-4QZC6MRX79"
+   ]
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/sterilray%20germbuster%20sabre--f512edd9-08a0-4892-9396-bcf375f0d120--R00.ies",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "application/octet-stream",
+   "bytes": 6534,
+   "sha256": "b460c481f4455076485046f2d963d241f99165179244fc47ee5ec31d7404e492",
+   "last_modified": "Thu, 12 Jun 2025 08:32:51 GMT",
+   "etag": "\"684a90b3-1986\"",
+   "path": "files/static/assay/sterilray germbuster sabre--f512edd9-08a0-4892-9396-bcf375f0d120--R00.ies"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/ushio%20b1--8971ef4d-984f-421a-850f-aafdfd7fe7ad--R00-spectrum.csv",
+   "found_in": "https://reports.osluv.org/assay/8971ef4d-984f-421a-850f-aafdfd7fe7ad/",
+   "status": 404,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 425,
+   "sha256": "48b3bc2ba412dbc04a548c3ade2185d7422cb03a904f655ba610df36401fc092",
+   "error_body": "errors/404-48b3bc2ba412.body"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/ushio%20b1--8971ef4d-984f-421a-850f-aafdfd7fe7ad--R00.html",
+   "found_in": "https://reports.osluv.org/assay/8971ef4d-984f-421a-850f-aafdfd7fe7ad/",
+   "status": 404,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 425,
+   "sha256": "48b3bc2ba412dbc04a548c3ade2185d7422cb03a904f655ba610df36401fc092",
+   "error_body": "errors/404-48b3bc2ba412.body"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/ushio%20b1--8971ef4d-984f-421a-850f-aafdfd7fe7ad--R00.ies",
+   "found_in": "https://reports.osluv.org/assay/8971ef4d-984f-421a-850f-aafdfd7fe7ad/",
+   "status": 404,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 425,
+   "sha256": "48b3bc2ba412dbc04a548c3ade2185d7422cb03a904f655ba610df36401fc092",
+   "error_body": "errors/404-48b3bc2ba412.body"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/ushio%20b1.5--a6117f19-67b5-40ff-a3f9-f5473c85a313--R00-spectrum.csv",
+   "found_in": "https://reports.osluv.org/assay/a6117f19-67b5-40ff-a3f9-f5473c85a313/",
+   "status": 404,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 425,
+   "sha256": "48b3bc2ba412dbc04a548c3ade2185d7422cb03a904f655ba610df36401fc092",
+   "error_body": "errors/404-48b3bc2ba412.body"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/ushio%20b1.5--a6117f19-67b5-40ff-a3f9-f5473c85a313--R00.html",
+   "found_in": "https://reports.osluv.org/assay/a6117f19-67b5-40ff-a3f9-f5473c85a313/",
+   "status": 404,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 425,
+   "sha256": "48b3bc2ba412dbc04a548c3ade2185d7422cb03a904f655ba610df36401fc092",
+   "error_body": "errors/404-48b3bc2ba412.body"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/ushio%20b1.5--a6117f19-67b5-40ff-a3f9-f5473c85a313--R00.ies",
+   "found_in": "https://reports.osluv.org/assay/a6117f19-67b5-40ff-a3f9-f5473c85a313/",
+   "status": 404,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 425,
+   "sha256": "48b3bc2ba412dbc04a548c3ade2185d7422cb03a904f655ba610df36401fc092",
+   "error_body": "errors/404-48b3bc2ba412.body"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/uvpro222%20b1--e19b7def-1ae1-47ed-b847-44fb3c231b3f--R00-spectrum.csv",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "application/octet-stream",
+   "bytes": 63652,
+   "sha256": "1c91c8ccf183749fe0d7cdb1fef16b8536040e01792997d5bcf3a7def844554c",
+   "last_modified": "Thu, 12 Jun 2025 08:32:51 GMT",
+   "etag": "\"684a90b3-f8a4\"",
+   "path": "files/static/assay/uvpro222 b1--e19b7def-1ae1-47ed-b847-44fb3c231b3f--R00-spectrum.csv"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/uvpro222%20b1--e19b7def-1ae1-47ed-b847-44fb3c231b3f--R00.html",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 24032396,
+   "sha256": "3ef2e355eb96af5cafb62dea032b8a04db714ffce8138e23cffee5c1e843cf88",
+   "path": "files/static/assay/uvpro222 b1--e19b7def-1ae1-47ed-b847-44fb3c231b3f--R00.html",
+   "too_big_to_parse": true,
+   "external_refs": [
+    "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js",
+    "https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/base-min.css",
+    "https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/pure-min.css",
+    "https://cdn.plot.ly/plotly-2.31.1.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css",
+    "https://polyfill.io/v3/polyfill.min.js?features=es6",
+    "https://www.googletagmanager.com/gtag/js?id=G-4QZC6MRX79"
+   ]
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/uvpro222%20b1--e19b7def-1ae1-47ed-b847-44fb3c231b3f--R00.ies",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "application/octet-stream",
+   "bytes": 22736,
+   "sha256": "7464ad42af0515e03247c7b8c9eeba4e2d0a36f0a8753ed158580f8c91380f6a",
+   "last_modified": "Thu, 12 Jun 2025 08:32:56 GMT",
+   "etag": "\"684a90b8-58d0\"",
+   "path": "files/static/assay/uvpro222 b1--e19b7def-1ae1-47ed-b847-44fb3c231b3f--R00.ies"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/uvpro222%20b2--73960dbb-abb7-45ed-bd57-5c706636ca15--R04-spectrum.csv",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "application/octet-stream",
+   "bytes": 63321,
+   "sha256": "8194bdaf65a171bf2b55022be24aea226f1c21305a7596249037891bcf6978fe",
+   "last_modified": "Thu, 12 Jun 2025 08:32:57 GMT",
+   "etag": "\"684a90b9-f759\"",
+   "path": "files/static/assay/uvpro222 b2--73960dbb-abb7-45ed-bd57-5c706636ca15--R04-spectrum.csv"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/uvpro222%20b2--73960dbb-abb7-45ed-bd57-5c706636ca15--R04.html",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 23752153,
+   "sha256": "7f4b1fcfceff53da56238d5d89aa028e8756e5af3cf90826dd8411761a2f18a0",
+   "path": "files/static/assay/uvpro222 b2--73960dbb-abb7-45ed-bd57-5c706636ca15--R04.html",
+   "too_big_to_parse": true,
+   "external_refs": [
+    "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js",
+    "https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/base-min.css",
+    "https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/pure-min.css",
+    "https://cdn.plot.ly/plotly-2.31.1.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css",
+    "https://polyfill.io/v3/polyfill.min.js?features=es6",
+    "https://www.googletagmanager.com/gtag/js?id=G-4QZC6MRX79"
+   ]
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/uvpro222%20b2--73960dbb-abb7-45ed-bd57-5c706636ca15--R04.ies",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "application/octet-stream",
+   "bytes": 22867,
+   "sha256": "4d0bbdcdbbae2b21b172655f283acd5f7b10f024f3c2d76781364fcb280c0a39",
+   "last_modified": "Thu, 12 Jun 2025 08:33:02 GMT",
+   "etag": "\"684a90be-5953\"",
+   "path": "files/static/assay/uvpro222 b2--73960dbb-abb7-45ed-bd57-5c706636ca15--R04.ies"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/visium%201--1095d225-bc5c-4051-8d4e-338ec263745d--R00-spectrum.csv",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "application/octet-stream",
+   "bytes": 62674,
+   "sha256": "bb6121b1a6b303fdfe6f27a675bcd4eaf75d337720ceadaf4da91a2cc8ef8796",
+   "last_modified": "Thu, 12 Jun 2025 08:33:02 GMT",
+   "etag": "\"684a90be-f4d2\"",
+   "path": "files/static/assay/visium 1--1095d225-bc5c-4051-8d4e-338ec263745d--R00-spectrum.csv"
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/visium%201--1095d225-bc5c-4051-8d4e-338ec263745d--R00.html",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "text/html; charset=UTF-8",
+   "bytes": 23178069,
+   "sha256": "71114c4b5cdbfe4682d9cf96bc06d8aeffe2db6d0ab7312b0e2d7a3eb8cbdfdb",
+   "path": "files/static/assay/visium 1--1095d225-bc5c-4051-8d4e-338ec263745d--R00.html",
+   "too_big_to_parse": true,
+   "external_refs": [
+    "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js",
+    "https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/base-min.css",
+    "https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/pure-min.css",
+    "https://cdn.plot.ly/plotly-2.31.1.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css",
+    "https://polyfill.io/v3/polyfill.min.js?features=es6",
+    "https://www.googletagmanager.com/gtag/js?id=G-4QZC6MRX79"
+   ]
+  },
+  {
+   "url": "https://reports.osluv.org/static/assay/visium%201--1095d225-bc5c-4051-8d4e-338ec263745d--R00.ies",
+   "found_in": "https://reports.osluv.org/",
+   "status": 200,
+   "content_type": "application/octet-stream",
+   "bytes": 22224,
+   "sha256": "f3b54986ebe54ae798c87a236da4025a0070ca394aaa196c9b89c8b0445d47b9",
+   "last_modified": "Thu, 12 Jun 2025 08:33:07 GMT",
+   "etag": "\"684a90c3-56d0\"",
+   "path": "files/static/assay/visium 1--1095d225-bc5c-4051-8d4e-338ec263745d--R00.ies"
+  }
+ ]
+}

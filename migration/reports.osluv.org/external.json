@@ -1,0 +1,152 @@
+[
+ {
+  "url": "https://illuminate.osluv.org/?preview_lamp=Aerolamp DevKit",
+  "kind": "a",
+  "referenced_from": [
+   "https://reports.osluv.org/",
+   "https://reports.osluv.org/assay/"
+  ],
+  "saved_as": null,
+  "blocked": false
+ },
+ {
+  "url": "https://illuminate.osluv.org/?preview_lamp=Beacon",
+  "kind": "a",
+  "referenced_from": [
+   "https://reports.osluv.org/",
+   "https://reports.osluv.org/assay/"
+  ],
+  "saved_as": null,
+  "blocked": false
+ },
+ {
+  "url": "https://illuminate.osluv.org/?preview_lamp=Lumenizer Zone",
+  "kind": "a",
+  "referenced_from": [
+   "https://reports.osluv.org/",
+   "https://reports.osluv.org/assay/"
+  ],
+  "saved_as": null,
+  "blocked": false
+ },
+ {
+  "url": "https://illuminate.osluv.org/?preview_lamp=Nukit Torch R2 3v7",
+  "kind": "a",
+  "referenced_from": [
+   "https://reports.osluv.org/",
+   "https://reports.osluv.org/assay/"
+  ],
+  "saved_as": null,
+  "blocked": false
+ },
+ {
+  "url": "https://illuminate.osluv.org/?preview_lamp=Sterilray GermBuster Sabre",
+  "kind": "a",
+  "referenced_from": [
+   "https://reports.osluv.org/",
+   "https://reports.osluv.org/assay/"
+  ],
+  "saved_as": null,
+  "blocked": false
+ },
+ {
+  "url": "https://illuminate.osluv.org/?preview_lamp=UVPro222 B1",
+  "kind": "a",
+  "referenced_from": [
+   "https://reports.osluv.org/",
+   "https://reports.osluv.org/assay/"
+  ],
+  "saved_as": null,
+  "blocked": false
+ },
+ {
+  "url": "https://illuminate.osluv.org/?preview_lamp=UVPro222 B2",
+  "kind": "a",
+  "referenced_from": [
+   "https://reports.osluv.org/",
+   "https://reports.osluv.org/assay/"
+  ],
+  "saved_as": null,
+  "blocked": false
+ },
+ {
+  "url": "https://illuminate.osluv.org/?preview_lamp=Visium 1",
+  "kind": "a",
+  "referenced_from": [
+   "https://reports.osluv.org/",
+   "https://reports.osluv.org/assay/"
+  ],
+  "saved_as": null,
+  "blocked": false
+ },
+ {
+  "url": "https://images.squarespace-cdn.com/content/v1/648375dfaae7d615a6c34dbd/fdff095d-cce4-4c73-9c79-85f71b7d2f59/Primary+Logo+Dark+Purple+Full+Color.png?format=1500w",
+  "kind": "img",
+  "referenced_from": [
+   "https://reports.osluv.org/",
+   "https://reports.osluv.org/assay/27c4ca60-0da7-4669-8cc7-36746a06fb62/",
+   "https://reports.osluv.org/assay/9b03c8ee-745b-467e-a152-e270217ae50b/",
+   "https://reports.osluv.org/assay/1095d225-bc5c-4051-8d4e-338ec263745d/",
+   "https://reports.osluv.org/assay/e19b7def-1ae1-47ed-b847-44fb3c231b3f/",
+   "https://reports.osluv.org/assay/73960dbb-abb7-45ed-bd57-5c706636ca15/",
+   "https://reports.osluv.org/assay/1e85a0e8-4704-4e11-afd2-8472ced14c89/",
+   "https://reports.osluv.org/assay/b00e6efc-a325-414c-ac2d-85ece848746f/",
+   "https://reports.osluv.org/assay/f512edd9-08a0-4892-9396-bcf375f0d120/",
+   "https://reports.osluv.org/about/process/",
+   "https://reports.osluv.org/about/scoring/",
+   "https://reports.osluv.org/assay/",
+   "https://reports.osluv.org/assay/8971ef4d-984f-421a-850f-aafdfd7fe7ad/",
+   "https://reports.osluv.org/assay/a6117f19-67b5-40ff-a3f9-f5473c85a313/"
+  ],
+  "saved_as": "external/images.squarespace-cdn.com/content/v1/648375dfaae7d615a6c34dbd/fdff095d-cce4-4c73-9c79-85f71b7d2f59/Primary+Logo+Dark+Purple+Full+Color.png",
+  "blocked": false,
+  "bytes": 5326,
+  "sha256": "45e35b0a3a3f14477c9673ed1382ea47983c98193bd8b2331ff646b312fad7a7",
+  "content_type": "image/webp"
+ },
+ {
+  "url": "https://www.googletagmanager.com/gtag/js?id=G-4QZC6MRX79",
+  "kind": "script",
+  "referenced_from": [
+   "https://reports.osluv.org/",
+   "https://reports.osluv.org/assay/27c4ca60-0da7-4669-8cc7-36746a06fb62/",
+   "https://reports.osluv.org/assay/9b03c8ee-745b-467e-a152-e270217ae50b/",
+   "https://reports.osluv.org/assay/1095d225-bc5c-4051-8d4e-338ec263745d/",
+   "https://reports.osluv.org/assay/e19b7def-1ae1-47ed-b847-44fb3c231b3f/",
+   "https://reports.osluv.org/assay/73960dbb-abb7-45ed-bd57-5c706636ca15/",
+   "https://reports.osluv.org/assay/1e85a0e8-4704-4e11-afd2-8472ced14c89/",
+   "https://reports.osluv.org/assay/b00e6efc-a325-414c-ac2d-85ece848746f/",
+   "https://reports.osluv.org/assay/f512edd9-08a0-4892-9396-bcf375f0d120/",
+   "https://reports.osluv.org/about/process/",
+   "https://reports.osluv.org/about/scoring/",
+   "https://reports.osluv.org/assay/",
+   "https://reports.osluv.org/assay/8971ef4d-984f-421a-850f-aafdfd7fe7ad/",
+   "https://reports.osluv.org/assay/a6117f19-67b5-40ff-a3f9-f5473c85a313/"
+  ],
+  "saved_as": null,
+  "blocked": true,
+  "error": "Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)"
+ },
+ {
+  "url": "https://www.osluv.org/",
+  "kind": "a",
+  "referenced_from": [
+   "https://reports.osluv.org/",
+   "https://reports.osluv.org/assay/27c4ca60-0da7-4669-8cc7-36746a06fb62/",
+   "https://reports.osluv.org/assay/9b03c8ee-745b-467e-a152-e270217ae50b/",
+   "https://reports.osluv.org/assay/1095d225-bc5c-4051-8d4e-338ec263745d/",
+   "https://reports.osluv.org/assay/e19b7def-1ae1-47ed-b847-44fb3c231b3f/",
+   "https://reports.osluv.org/assay/73960dbb-abb7-45ed-bd57-5c706636ca15/",
+   "https://reports.osluv.org/assay/1e85a0e8-4704-4e11-afd2-8472ced14c89/",
+   "https://reports.osluv.org/assay/b00e6efc-a325-414c-ac2d-85ece848746f/",
+   "https://reports.osluv.org/assay/f512edd9-08a0-4892-9396-bcf375f0d120/",
+   "https://reports.osluv.org/about/process/",
+   "https://reports.osluv.org/about/scoring/",
+   "https://reports.osluv.org/assay/",
+   "https://reports.osluv.org/assay/8971ef4d-984f-421a-850f-aafdfd7fe7ad/",
+   "https://reports.osluv.org/assay/a6117f19-67b5-40ff-a3f9-f5473c85a313/"
+  ],
+  "saved_as": null,
+  "blocked": false
+ }
+]

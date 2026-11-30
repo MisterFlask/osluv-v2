@@ -1,0 +1,13 @@
+# Text files are stored and checked out with LF endings on every platform,
+# so the build produces the same bytes on Windows as on Linux.
+* text=auto eol=lf
+
+# Published report files and frozen legacy pages are artifacts: never
+# convert line endings, never try to diff or merge them.
+reports/assays/** -text -diff -merge linguist-generated
+reports/legacy/** -text
+migration/** -text linguist-generated
+
+*.png binary
+*.woff2 binary
+*.ico binary

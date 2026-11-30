@@ -1,6 +1,8 @@
 # Build output
 /dist/
-/reports/public/
+
+# Working copy of a live-site capture (scripts/mirror_site.py)
+/snapshot/
 
 # Tooling
 node_modules/
