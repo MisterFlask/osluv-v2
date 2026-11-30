@@ -7,8 +7,10 @@ directories, filenames with spaces, a report too large to parse, a
 hotlinked external logo, and a file nothing links to.
 """
 
+import contextlib
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import tempfile
@@ -104,8 +106,9 @@ class MirrorTest(unittest.TestCase):
 
     @classmethod
     def run_mirror(cls, *extra):
-        return mirror_site.main([cls.base, str(cls.out), "--delay", "0", "--retries", "0",
-                                 "--parse-limit", "100000", "--no-fetch-external", *extra])
+        with contextlib.redirect_stdout(io.StringIO()):  # the tool logs every URL
+            return mirror_site.main([cls.base, str(cls.out), "--delay", "0", "--retries", "0",
+                                     "--parse-limit", "100000", "--no-fetch-external", *extra])
 
     def test_every_file_is_mirrored_byte_for_byte(self):
         self.assertEqual(self.code, 0)

@@ -1,0 +1,9 @@
+Schibsted Grotesk
+Copyright 2023 The Schibsted-Grotesk Project Authors
+(https://github.com/schibsted/schibsted-grotesk)
+
+Licensed under the SIL Open Font License, Version 1.1.
+https://openfontlicense.org
+
+The files here are the variable font (weight 400 to 900), version 1.100,
+split by character range.

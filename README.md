@@ -1,8 +1,116 @@
 # osluv-v2
 
-Source for the OSLUV websites:
+Source for the two OSLUV websites:
 
-- `www.osluv.org` — the main site
-- `reports.osluv.org` — lamp assay reports
+| Site | Source | What it is |
+| --- | --- | --- |
+| `www.osluv.org` | [`www/`](www/) | One static page. Plain HTML and CSS, no build step, no JavaScript. |
+| `reports.osluv.org` | [`reports/`](reports/) | Lamp assay reports. Pages are generated from a list of reports and a few templates. |
 
-Work in progress: the live sites are being brought under version control here.
+`illuminate.osluv.org` is a separate application with its own repository and is not part of this one.
+
+## Build
+
+```bash
+python3 build.py
+```
+
+This writes `dist/www` and `dist/reports`, which are the two directories to publish. It needs Python 3.8 or newer and nothing else.
+
+To look at the result locally:
+
+```bash
+python3 -m http.server 8000 --directory dist/www
+```
+
+The reports pages link to each other with full `https://reports.osluv.org/...` addresses, so for a local preview build them with a local address first:
+
+```bash
+python3 build.py --only reports --base-url http://localhost:8001
+```
+
+```bash
+python3 -m http.server 8001 --directory dist/reports
+```
+
+Run `python3 build.py` again without `--base-url` before publishing.
+
+Tests:
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+## Publishing a report
+
+1. Put the three files from the report generator in `reports/assays/`. They must be named
+   `<name>--<id>--R<nn>.html`, `<name>--<id>--R<nn>.ies` and `<name>--<id>--R<nn>-spectrum.csv`,
+   where `<name>` is the lamp's title in lower case.
+2. Add the lamp to `reports/assays.json`:
+
+   ```json
+   {"id": "27c4ca60-0da7-4669-8cc7-36746a06fb62", "title": "Aerolamp DevKit", "date": "2025-06-11", "revision": 0}
+   ```
+
+   `revision` is the number after `R`. Optional keys: `notes` (HTML shown on the lamp's page in place of
+   "No report metadata currently available.") and `file_stem` (if the files are not named after the title).
+3. Run `python3 build.py`.
+
+For a new revision of an existing report, add the new files, raise `revision`, and delete the old revision's files if they should stop being available.
+
+The build refuses to finish if a listed report is missing a file, and names the file. The index, the lamp's page, the Atom feed and the sitemap all come from `assays.json`; nothing else needs editing.
+
+## Layout of `reports/`
+
+| Path | Purpose |
+| --- | --- |
+| `site.json` | Base URL, site title, Google Analytics id. |
+| `assays.json` | The published reports. |
+| `assays/` | Report files exactly as the generator produced them. Published under `/static/assay/`. |
+| `pages/` | Extra pages. `pages/about/process.html` becomes `/about/process/`. The first line gives the title: `<!-- title: About our Process -->`. |
+| `templates/` | Page templates. `{{ name }}` inserts a value, `{{ name \| safe }}` inserts HTML without escaping. |
+| `static/` | Files published at the site root unchanged (stylesheet, logo, robots.txt, 404 page). |
+| `legacy/` | Files the previous server still answered for although its own index no longer mentioned them. See below. |
+
+The analytics tag is added to every HTML file during the build, including the report files. The previous server did this in nginx while serving; doing it in the build keeps the files in `assays/` untouched and works on any host.
+
+## What a host needs to do
+
+- Serve `index.html` for a directory, and redirect `/about/process` to `/about/process/`.
+- Accept large files: the reports are 17 to 33 MB each and `dist/reports` is about 185 MB.
+- Serve `404.html` for missing pages. On `www` that page sends the visitor to the home page, which is what the old site showed for any unknown address.
+- Serve HTTPS from the first moment. `www.osluv.org` currently sends a Strict-Transport-Security header, so browsers that have visited will refuse plain HTTP.
+- `osluv.org` currently redirects to `https://www.osluv.org/`; keep that.
+
+If the existing nginx server is kept, remove its rule that inserts the analytics tag, or every page will carry the tag twice.
+
+## History: how this was brought over
+
+Both sites were live before this repository existed: `www` was published from Figma, and `reports` was a generated site on an nginx server. They were copied here on 2026-11-30.
+
+- `scripts/mirror_site.py` copied `reports.osluv.org` file by file. It is slow on purpose (one request at a time, with a pause) and resumes without downloading again.
+- `migration/reports.osluv.org/manifest.json` records every address that server answered for, with a checksum of what it sent.
+- `scripts/check_against_capture.py` compares a build with that record.
+
+```bash
+python3 scripts/check_against_capture.py dist/reports migration/reports.osluv.org/manifest.json
+```
+
+At the time of the copy, the build served all 44 addresses the old server did: 30 byte for byte, and 14 differing only in that the logo is now served by the site itself rather than loaded from a Squarespace address. The templates reproduce the old pages exactly, oddities included (commented-out tags, `&#x2F;` in links), so that this comparison is possible. Once the old server is retired they can be tidied freely.
+
+If the old server is still running when the domains are switched, capture it again first so nothing published in the meantime is lost:
+
+```bash
+python3 scripts/mirror_site.py https://reports.osluv.org snapshot/reports.osluv.org
+```
+
+```bash
+python3 scripts/check_against_capture.py dist/reports snapshot/reports.osluv.org/manifest.json
+```
+
+After the switch, `migration/`, `scripts/` and `reports/legacy/` are history and can be deleted when convenient.
+
+### Things inherited from the old site
+
+- **`reports/legacy/`** holds an old `rss.xml` and pages for two lamps (Ushio B1 and B1.5). The old server still answers for these, but its index, sitemap and feed do not mention them, and the report files those two pages link to are gone (they return 404 on the old server too). They are published as they are so that no address stops working. Deleting the folder removes them.
+- **The report files load code from other sites**: Plotly from `cdn.plot.ly`, MathJax and Pure CSS from `cdn.jsdelivr.net`, normalize.css from `cdnjs.cloudflare.com`, and a script from `polyfill.io`. In 2024 `polyfill.io` changed owners and was reported to be serving malicious code. The reference comes from the report generator, which is not in this repository, and is best removed there.

@@ -1,0 +1,232 @@
+"""Tests for build.py.
+
+    python3 -m unittest discover -s tests -v
+
+Most tests build a tiny throwaway reports site that reuses the real
+templates; one builds the real thing.
+"""
+
+import importlib.util
+import json
+import re
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SPEC = importlib.util.spec_from_file_location("build", ROOT / "build.py")
+build = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(build)
+
+ID_A = "11111111-1111-4111-8111-111111111111"
+ID_B = "22222222-2222-4222-8222-222222222222"
+ID_C = "33333333-3333-4333-8333-333333333333"
+GTAG = b"googletagmanager.com/gtag/js?id=G-TEST"
+
+
+class FixtureSite(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.src = Path(self.tmp.name) / "reports"
+        self.out = Path(self.tmp.name) / "out"
+        shutil.copytree(ROOT / "reports" / "templates", self.src / "templates")
+        shutil.copytree(ROOT / "reports" / "pages", self.src / "pages")
+        (self.src / "static").mkdir()
+        (self.src / "static" / "main.css").write_text("body{}")
+        (self.src / "static" / "logo.png").write_bytes(b"png")
+        (self.src / "assays").mkdir()
+        (self.src / "site.json").write_text(json.dumps({
+            "base_url": "https://reports.example.test", "title": "Test Reports",
+            "analytics_id": "G-TEST", "default_notes": "<p>No notes.</p>"}))
+        self.assays = [
+            {"id": ID_A, "title": "Lamp A", "date": "2024-05-24", "revision": 0},
+            {"id": ID_B, "title": "Lamp B & Co", "date": "2024-05-24", "revision": 3},
+            {"id": ID_C, "title": "Lamp C", "date": "2025-01-02", "revision": 12},
+        ]
+        self.save()
+        for stem in ("lamp a--%s--R00" % ID_A, "lamp b & co--%s--R03" % ID_B, "lamp c--%s--R12" % ID_C):
+            (self.src / "assays" / f"{stem}.html").write_text("<html><head><title>r</title></head><body>report</body></html>")
+            (self.src / "assays" / f"{stem}.ies").write_text("IESNA")
+            (self.src / "assays" / f"{stem}-spectrum.csv").write_text("nm,w\n")
+
+    def save(self):
+        (self.src / "assays.json").write_text(json.dumps(self.assays))
+
+    def build(self, base_url=None):
+        return build.build_reports(self.src, self.out, base_url)
+
+    def read(self, rel):
+        return (self.out / rel).read_text(encoding="utf-8")
+
+    def assertBuildFails(self, *fragments):
+        with self.assertRaises(build.BuildError) as caught:
+            self.build()
+        for fragment in fragments:
+            self.assertIn(fragment, str(caught.exception))
+
+
+class BuildsTheSite(FixtureSite):
+    def test_pages_files_and_feeds_are_written(self):
+        info = self.build()
+        self.assertEqual((info["assays"], info["pages"]), (3, 2))
+        for rel in ("index.html", "assay/index.html", f"assay/{ID_A}/index.html", "about/process/index.html",
+                    "about/scoring/index.html", "atom.xml", "sitemap.xml", "main.css", "logo.png",
+                    f"static/assay/lamp a--{ID_A}--R00.html", f"static/assay/lamp a--{ID_A}--R00.ies",
+                    f"static/assay/lamp c--{ID_C}--R12-spectrum.csv"):
+            self.assertTrue((self.out / rel).is_file(), rel)
+        self.assertEqual(self.read("index.html"), self.read("assay/index.html"))
+
+    def test_index_lists_newest_first_and_shows_revision(self):
+        self.build()
+        index = self.read("index.html")
+        order = [index.index(f"&#x2F;assay&#x2F;{i}&#x2F;") for i in (ID_C, ID_B, ID_A)]
+        self.assertEqual(order, sorted(order))  # C is newest; B before A on their shared day
+        self.assertIn("01&#x2F;02&#x2F;25", index)
+        self.assertRegex(index, r"\s+R12\s")
+        self.assertIn("Lamp B &amp; Co", index)
+
+    def test_feed_and_sitemap(self):
+        self.build()
+        feed = self.read("atom.xml")
+        self.assertEqual(feed.count("<entry"), 3)
+        self.assertIn("<updated>2025-01-02T00:00:00+00:00</updated>", feed)
+        self.assertIn("<title>Lamp B &amp; Co</title>", feed)
+        self.assertLess(feed.index(ID_A), feed.index(ID_B))  # same day: id order in the feed
+        sitemap = self.read("sitemap.xml")
+        locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
+        self.assertEqual(locs, sorted(locs))
+        self.assertEqual(len(locs), 2 + 2 + 3)
+        self.assertIn(f"<loc>https://reports.example.test/assay/{ID_C}/</loc>\n        <lastmod>2025-01-02</lastmod>", sitemap)
+
+    def test_analytics_tag_is_added_once_to_every_page_and_report(self):
+        self.build()
+        pages = list(self.out.rglob("*.html"))
+        self.assertGreaterEqual(len(pages), 10)
+        for page in pages:
+            data = page.read_bytes()
+            self.assertEqual(data.count(GTAG), 1, page)
+            self.assertLess(data.index(GTAG), data.index(b"</head>"), page)
+
+    def test_report_source_files_are_not_modified(self):
+        before = {p.name: p.read_bytes() for p in (self.src / "assays").iterdir()}
+        self.build()
+        self.assertEqual(before, {p.name: p.read_bytes() for p in (self.src / "assays").iterdir()})
+
+    def test_a_file_that_already_has_the_tag_is_left_alone(self):
+        tagged = self.src / "assays" / f"lamp a--{ID_A}--R00.html"
+        tagged.write_bytes(b"<html><head>" + build.analytics_snippet("G-TEST") + b"</head></html>")
+        self.build()
+        self.assertEqual((self.out / "static" / "assay" / tagged.name).read_bytes(), tagged.read_bytes())
+
+    def test_no_analytics_id_means_no_tag(self):
+        site = json.loads((self.src / "site.json").read_text())
+        site["analytics_id"] = ""
+        (self.src / "site.json").write_text(json.dumps(site))
+        self.build()
+        self.assertNotIn(b"googletagmanager", (self.out / "index.html").read_bytes())
+
+    def test_base_url_override_for_local_preview(self):
+        self.build("http://localhost:8001/")
+        self.assertIn('href="http:&#x2F;&#x2F;localhost:8001/main.css"', self.read("index.html"))
+        self.assertNotIn("reports.example.test", self.read("index.html") + self.read("atom.xml") + self.read("sitemap.xml"))
+
+    def test_notes_replace_the_default_text(self):
+        self.assays[0]["notes"] = "<p>Measured twice.</p>"
+        self.save()
+        self.build()
+        self.assertIn("<p>Measured twice.</p>", self.read(f"assay/{ID_A}/index.html"))
+        self.assertIn("<p>No notes.</p>", self.read(f"assay/{ID_B}/index.html"))
+
+    def test_unlisted_report_files_are_published_and_reported(self):
+        (self.src / "assays" / f"lamp a--{ID_A}--R99.html").write_text("<html><head></head></html>")
+        info = self.build()
+        self.assertEqual(info["unlisted"], [f"lamp a--{ID_A}--R99.html"])
+        self.assertTrue((self.out / "static" / "assay" / f"lamp a--{ID_A}--R99.html").is_file())
+
+    def test_legacy_files_are_published_untouched_apart_from_the_tag(self):
+        legacy = self.src / "legacy" / "assay" / "old" / "index.html"
+        legacy.parent.mkdir(parents=True)
+        legacy.write_text('<html><head></head><body><a href="/gone.html">dead link is tolerated here</a></body></html>')
+        (self.src / "legacy" / "rss.xml").write_text("<rss/>")
+        self.build()
+        self.assertEqual(self.read("rss.xml"), "<rss/>")
+        self.assertIn("dead link is tolerated here", self.read("assay/old/index.html"))
+
+
+class RefusesBrokenInput(FixtureSite):
+    def test_missing_report_file(self):
+        (self.src / "assays" / f"lamp a--{ID_A}--R00.ies").unlink()
+        self.assertBuildFails("Lamp A", f"lamp a--{ID_A}--R00.ies")
+
+    def test_revision_bumped_without_new_files(self):
+        self.assays[0]["revision"] = 1
+        self.save()
+        self.assertBuildFails(f"lamp a--{ID_A}--R01.html")
+
+    def test_duplicate_id(self):
+        self.assays[1]["id"] = ID_A
+        self.save()
+        self.assertBuildFails("share the id")
+
+    def test_bad_values(self):
+        for field, value, message in (("date", "05/24/2024", "YYYY-MM-DD"), ("id", "not-a-uuid", "UUID"),
+                                      ("revision", "R03", "whole number"), ("title", " ", "title is empty")):
+            with self.subTest(field):
+                saved = self.assays[0][field]
+                self.assays[0][field] = value
+                self.save()
+                self.assertBuildFails(message)
+                self.assays[0][field] = saved
+
+    def test_missing_field_and_invalid_json(self):
+        del self.assays[0]["date"]
+        self.save()
+        self.assertBuildFails("missing date")
+        (self.src / "assays.json").write_text("[{]")
+        self.assertBuildFails("not valid JSON")
+
+    def test_page_without_a_title_line(self):
+        (self.src / "pages" / "about" / "process.html").write_text("<p>no title</p>\n")
+        self.assertBuildFails("first line must be")
+
+    def test_link_to_a_page_that_does_not_exist(self):
+        (self.src / "pages" / "about" / "scoring.html").unlink()
+        self.assertBuildFails("/about/scoring")
+
+    def test_static_file_colliding_with_a_generated_page(self):
+        (self.src / "static" / "index.html").write_text("stray")
+        self.assertBuildFails("index.html")
+
+
+class RealSite(unittest.TestCase):
+    def test_reports_site_builds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            info = build.build_reports(ROOT / "reports", Path(tmp) / "reports")
+            listed = json.loads((ROOT / "reports" / "assays.json").read_text())
+            self.assertEqual(info["assays"], len(listed))
+            self.assertEqual(info["unlisted"], [])
+
+    def test_main_site_references_only_files_it_ships(self):
+        www = ROOT / "www"
+        html = (www / "index.html").read_text(encoding="utf-8")
+        css = (www / "styles.css").read_text(encoding="utf-8")
+        local = [ref for ref in re.findall(r'(?:href|src)="([^"]+)"', html) if not re.match(r"[a-z]+:", ref)]
+        local += re.findall(r'url\("([^"]+)"\)', css)
+        self.assertGreaterEqual(len(local), 9)
+        for ref in local:
+            self.assertTrue((www / ref).is_file(), ref)
+        # Nothing is loaded from another site: links out are plain <a> elements.
+        external = re.findall(r'<(?:link|script|img|iframe)\b[^>]*(?:href|src)="(https?:[^"]+)"', html)
+        self.assertEqual(external, [])
+        self.assertNotIn("http", css.replace("https://openfontlicense.org", ""))
+
+    def test_main_site_builds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            count = build.build_www(ROOT / "www", Path(tmp) / "www")
+            self.assertEqual(count, sum(1 for p in (ROOT / "www").rglob("*") if p.is_file()))
+
+
+if __name__ == "__main__":
+    unittest.main()

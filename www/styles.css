@@ -1,0 +1,332 @@
+/* www.osluv.org
+
+   Sizes are in rem against a 14px root, which is how the page was first
+   built; 1rem = 14px, so 2rem of padding is 28px. The two layout
+   breakpoints are 48rem and 64rem, and inside a media query rem always
+   means the browser default (16px): 768px and 1024px. */
+
+/* Schibsted Grotesk, used for headings. One file per character range;
+   browsers download only the ranges a page needs. The files are variable
+   fonts, so any weight from 400 to 900 works. */
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("fonts/schibsted-grotesk-english.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: block;
+  unicode-range: U+0000-00A0, U+00A2-00A9, U+00AC-00AE, U+00B0-00B7, U+00B9-00BA, U+00BC-00BE, U+00D7, U+00F7, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-21BB, U+2212, U+2215, U+F8FF, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("fonts/schibsted-grotesk-rest-latin.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: block;
+  unicode-range: U+00A1, U+00AA-00AB, U+00AF, U+00B8, U+00BB, U+00BF-00D6, U+00D8-00F6, U+00F8-00FF, U+0131, U+0152-0153, U+02B0-02FF;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("fonts/schibsted-grotesk-latin-extended-a.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: block;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-017F;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("fonts/schibsted-grotesk-latin-extended-b.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: block;
+  unicode-range: U+0180-024F;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("fonts/schibsted-grotesk-latin-extended-additional.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: block;
+  unicode-range: U+1E00-1EFF;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("fonts/schibsted-grotesk-rest.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: block;
+  unicode-range: U+0250-02AF, U+0300-1DFF, U+1F00-1FFF, U+2070-2073, U+2075-20AB, U+20AD-2121, U+2123-218F, U+21BC-2211, U+2213-2214, U+2216-F8FE, U+F900-FEFE, U+FF00-FFFC, U+FFFE-FFFF;
+}
+
+:root {
+  --ink: oklch(14.5% 0 0);
+  --ink-strong: oklch(21% 0.034 264.665);
+  --muted: oklch(44.6% 0.03 256.802);
+  --faint: oklch(55.1% 0.027 264.364);
+  --link: oklch(54.6% 0.245 262.881);
+  --link-hover: oklch(42.4% 0.199 265.638);
+  --rule: oklch(92.8% 0.006 264.531);
+  --footer-bg: oklch(98.5% 0.002 247.839);
+
+  --font-body: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-display: "Schibsted Grotesk", var(--font-body);
+
+  --page-width: 1400px;
+  --gutter: 2rem;
+  --ease: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Reset */
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 14px;
+  line-height: 1.5;
+  font-family: var(--font-body);
+  font-synthesis: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: #fff;
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+img,
+svg {
+  display: block;
+}
+
+/* Page frame and background glows */
+
+.page {
+  position: relative;
+  min-height: 100vh;
+  background: #fff;
+}
+
+.glow {
+  position: fixed;
+  z-index: 0;
+  width: var(--size);
+  height: var(--size);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.glow svg {
+  width: 100%;
+  height: 100%;
+}
+
+.glow-blue {
+  --size: clamp(300px, 85vw, 1200px);
+  top: calc(-0.4 * var(--size));
+  left: calc(100vw - 0.8 * var(--size));
+}
+
+.glow-orange {
+  --size: clamp(200px, 60vw, 800px);
+  bottom: calc(-0.4 * var(--size));
+  left: calc(-0.2 * var(--size));
+}
+
+/* Sections sit above the glows */
+
+.section {
+  position: relative;
+  z-index: 10;
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding: 4rem var(--gutter);
+}
+
+.section-title {
+  margin-bottom: 3rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: calc(2 / 1.5);
+}
+
+/* Masthead: logo, then the one-line description */
+
+.masthead {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.masthead-logo img {
+  width: 12rem;
+  height: 4.5rem;
+}
+
+.masthead-tagline {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+/* Card grids */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+
+.card h3,
+.person h3 {
+  font-size: 1.125rem;
+  line-height: calc(1.75 / 1.125);
+}
+
+.card h3 {
+  margin-bottom: 1rem;
+}
+
+.card p,
+.person p {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.card p {
+  line-height: 1.625;
+}
+
+.card a {
+  color: var(--link);
+  transition: color var(--ease);
+}
+
+.person h3 {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-display);
+}
+
+.person p {
+  line-height: calc(1.25 / 0.875);
+}
+
+/* Footer */
+
+.footer {
+  position: relative;
+  z-index: 10;
+  padding-block: 4rem;
+  background: var(--footer-bg);
+}
+
+.footer-inner {
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.footer h4 {
+  margin-bottom: 1rem;
+}
+
+.footer p,
+.footer a {
+  font-size: 0.875rem;
+  line-height: calc(1.25 / 0.875);
+  color: var(--muted);
+}
+
+.footer .footer-email {
+  margin-bottom: 0.5rem;
+}
+
+.footer-links {
+  display: flex;
+}
+
+.footer-links a {
+  transition: color var(--ease);
+}
+
+.footer-links a:not(:last-child) {
+  margin-inline-end: 1rem;
+}
+
+.footer-legal {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--rule);
+}
+
+.footer-legal p {
+  font-size: 0.75rem;
+  line-height: calc(1 / 0.75);
+  color: var(--faint);
+  text-align: center;
+}
+
+/* Hover colours, only where the device can hover */
+
+@media (hover: hover) {
+  .card a:hover {
+    color: var(--link-hover);
+  }
+
+  .footer-links a:hover {
+    color: var(--ink-strong);
+  }
+}
+
+/* Tablet: 768px and up */
+
+@media (min-width: 48rem) {
+  .grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .grid-2-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Desktop: 1024px and up */
+
+@media (min-width: 64rem) {
+  .section-title {
+    font-size: 1.875rem;
+    line-height: 1.2;
+  }
+
+  .masthead {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .masthead-logo {
+    width: 33.3333%;
+  }
+
+  .masthead-tagline {
+    width: 66.6667%;
+    font-size: 36px;
+  }
+
+  .grid-2-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
