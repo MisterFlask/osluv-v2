@@ -15,7 +15,7 @@ Source for the two OSLUV websites:
 python3 build.py
 ```
 
-This writes `dist/www` and `dist/reports`, which are the two directories to publish. It needs Python 3.8 or newer and nothing else.
+This writes `dist/www` and `dist/reports`, one directory per site. It needs Python 3.8 or newer and nothing else.
 
 To look at the result locally:
 
@@ -40,6 +40,23 @@ Tests:
 ```bash
 python3 -m unittest discover -s tests
 ```
+
+## GitHub Pages
+
+Every push to `main` publishes the result with [`.github/workflows/pages.yml`](.github/workflows/pages.yml). GitHub Pages gives a repository one site, so the two are published together: the main site at the root and the reports under `/reports/`.
+
+| | Address |
+| --- | --- |
+| Main site | https://misterflask.github.io/osluv-v2/ |
+| Reports | https://misterflask.github.io/osluv-v2/reports/ |
+
+The workflow asks GitHub where the site is served and builds for that address, so if a custom domain is set in the repository's Pages settings the links follow it without any change here. The same build can be made by hand:
+
+```bash
+python3 build.py --pages https://misterflask.github.io/osluv-v2
+```
+
+That writes `dist/pages`. A Pages site can answer for one custom domain only, so this layout cannot by itself serve both `www.osluv.org` and `reports.osluv.org`; the separate `dist/www` and `dist/reports` builds are for hosting them under their own names.
 
 ## Publishing a report
 

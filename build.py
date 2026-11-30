@@ -3,6 +3,7 @@
 
     python3 build.py                                    # dist/www and dist/reports
     python3 build.py --base-url http://localhost:8001   # reports links point at a local preview
+    python3 build.py --pages https://example.github.io/repo   # dist/pages: both sites as one
 
 www/ is published as it is. The reports site is generated from:
 
@@ -155,6 +156,24 @@ def copy_tree(src: Path, dest: Path):
             shutil.copyfile(path, target)
 
 
+def rebase_legacy(legacy: Path, out: Path, canonical: str, base_url: str):
+    """Point the frozen legacy pages at a different base URL.
+
+    They were saved from the old server with its address written into every
+    link. When the site is built for another address (a preview, or a
+    subdirectory of another site) their links and logo have to follow.
+    """
+    swaps = [(canonical.encode(), base_url.encode()),
+             (escape(canonical).encode(), escape(base_url).encode())]
+    for path in sorted(legacy.rglob("*")):
+        if path.is_file() and path.suffix in (".html", ".xml"):
+            target = out / path.relative_to(legacy)
+            data = target.read_bytes()
+            for old, new in swaps:
+                data = data.replace(old, new)
+            target.write_bytes(data)
+
+
 def atom_feed(site: dict, base_url: str, assays: list[Assay]) -> str:
     # Newest first; reports published on the same day are ordered by id.
     entries = sorted(assays, key=lambda a: a.id)
@@ -246,21 +265,27 @@ def add_analytics(out: Path, analytics_id: str) -> int:
 def check_links(out: Path, base_url: str, generated: set):
     """Every same-site link in a generated page must lead to a built file."""
     broken = []
+    base = urllib.parse.urlsplit(base_url)
+    base_path = base.path.rstrip("/")  # non-empty when the site lives in a subdirectory
     for rel in sorted(generated):
         if not rel.endswith(".html"):
             continue
         page_url = f"{base_url}/{rel[:-len('index.html')] if rel.endswith('index.html') else rel}"
         for raw in LINK.findall((out / rel).read_text(encoding="utf-8")):
             href = raw.replace("&#x2F;", "/").replace("&amp;", "&").replace("&#x27;", "'").replace("&quot;", '"')
-            target = urllib.parse.urljoin(page_url, href)
-            if not (target == base_url or target.startswith(base_url + "/")):
+            target = urllib.parse.urlsplit(urllib.parse.urljoin(page_url, href))
+            if (target.scheme, target.netloc) != (base.scheme, base.netloc):
+                continue  # another site
+            if not (target.path == base_path or target.path.startswith(base_path + "/")):
+                broken.append(f"  {rel}: {href} (same host, but outside this site at {base_path}/)")
                 continue
-            path = urllib.parse.unquote(urllib.parse.urlsplit(target).path).lstrip("/")
+            path = urllib.parse.unquote(target.path[len(base_path):]).lstrip("/")
             candidates = [path + "index.html"] if path.endswith("/") or not path else [path, path + "/index.html"]
             if not any((out / c).is_file() for c in candidates):
                 broken.append(f"  {rel}: {href}")
     if broken:
-        raise BuildError("links to pages or files that are not in the built site:\n" + "\n".join(broken))
+        shown = broken[:20] + ([f"  ... and {len(broken) - 20} more"] if len(broken) > 20 else [])
+        raise BuildError("links to pages or files that are not in the built site:\n" + "\n".join(shown))
 
 
 def build_reports(src: Path, out: Path, base_url: str | None = None) -> dict:
@@ -275,6 +300,8 @@ def build_reports(src: Path, out: Path, base_url: str | None = None) -> dict:
         shutil.rmtree(out)
     out.mkdir(parents=True)
     copy_tree(src / "legacy", out)
+    if base_url != site["base_url"].rstrip("/"):
+        rebase_legacy(src / "legacy", out, site["base_url"].rstrip("/"), base_url)
     copy_tree(src / "static", out)
     copy_tree(src / "assays", out / "static" / "assay")
 
@@ -293,7 +320,9 @@ def build_reports(src: Path, out: Path, base_url: str | None = None) -> dict:
                          revision=a.revision, date_short=a.date.strftime("%m/%d/%y"),
                          permalink=f"{base_url}/assay/{a.id}/")
         for a in listed)
-    index = templates.render("index.html", rows=rows)
+    # "" at a host's root, "/repo/reports" when the site lives in a subdirectory.
+    base_path = urllib.parse.urlsplit(base_url).path.rstrip("/")
+    index = templates.render("index.html", rows=rows, base_path=base_path)
     page("index.html", None, index)
     page("assay/index.html", None, index)  # the old site served the index here too
 
@@ -334,13 +363,54 @@ def build_www(src: Path, out: Path) -> int:
     return sum(1 for p in out.rglob("*") if p.is_file())
 
 
+def build_pages(www: Path, reports: Path, out: Path, base_url: str) -> dict:
+    """Both sites as one, for a host that gives a repository a single site.
+
+    The main site sits at the root and the reports under /reports/.
+    `base_url` is where the root will be served, for example
+    https://example.github.io/repo or https://www.osluv.org.
+    """
+    parts = urllib.parse.urlsplit(base_url)
+    if parts.scheme not in ("http", "https") or not parts.netloc:
+        raise BuildError(f"--pages needs a full URL such as https://example.github.io/repo, got {base_url!r}")
+    base_url = base_url.rstrip("/")
+    if (www / "reports").exists():
+        raise BuildError(f"{www / 'reports'} would collide with the reports site in the combined layout")
+    files = build_www(www, out)
+    info = build_reports(reports, out / "reports", f"{base_url}/reports")
+
+    # The main site's 404 page sends visitors to "/". When the site lives in
+    # a subdirectory (example.github.io/repo/), home is that subdirectory.
+    home = parts.path.rstrip("/") + "/"
+    page = out / "404.html"
+    if home != "/" and page.is_file():
+        text = page.read_text(encoding="utf-8")
+        for needle in ('content="0; url=/"', 'href="/"'):
+            if text.count(needle) != 1:
+                raise BuildError(f"{www / '404.html'}: expected exactly one {needle} to point at the home page")
+            text = text.replace(needle, needle[:-2] + home + '"')
+        page.write_bytes(text.encode("utf-8"))
+
+    info["files"] += files
+    return info
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Build the OSLUV websites into dist/.")
     ap.add_argument("--out", type=Path, default=ROOT / "dist", help="output directory (default: dist)")
     ap.add_argument("--base-url", help="override the reports site's base URL, e.g. for a local preview")
     ap.add_argument("--only", choices=("www", "reports"), help="build just one of the two sites")
+    ap.add_argument("--pages", metavar="URL",
+                    help="build one combined site into <out>/pages: the main site at URL, reports at URL/reports")
     args = ap.parse_args(argv)
+    if args.pages and (args.only or args.base_url):
+        ap.error("--pages cannot be combined with --only or --base-url")
     try:
+        if args.pages:
+            info = build_pages(ROOT / "www", ROOT / "reports", args.out / "pages", args.pages)
+            print(f"pages:   {info['files']} files -> {args.out / 'pages'} "
+                  f"(main site at {args.pages.rstrip('/')}/, {info['assays']} reports at {args.pages.rstrip('/')}/reports/)")
+            return 0
         if args.only != "reports":
             count = build_www(ROOT / "www", args.out / "www")
             print(f"www:     {count} files -> {args.out / 'www'}")

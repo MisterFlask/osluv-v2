@@ -132,6 +132,23 @@ class BuildsTheSite(FixtureSite):
         self.assertIn('href="http:&#x2F;&#x2F;localhost:8001/main.css"', self.read("index.html"))
         self.assertNotIn("reports.example.test", self.read("index.html") + self.read("atom.xml") + self.read("sitemap.xml"))
 
+    def test_site_in_a_subdirectory(self):
+        # e.g. GitHub Pages: https://example.github.io/repo/reports/
+        legacy = self.src / "legacy" / "assay" / "old" / "index.html"
+        legacy.parent.mkdir(parents=True)
+        legacy.write_text('<html><head></head><body><a href="https:&#x2F;&#x2F;reports.example.test/">home</a>'
+                          '<img src="https://reports.example.test/logo.png"></body></html>')
+        self.build("https://example.github.io/repo/reports")  # the link check must accept this
+        index = self.read("index.html")
+        self.assertIn('href="https:&#x2F;&#x2F;example.github.io&#x2F;repo&#x2F;reports/main.css"', index)
+        self.assertIn('<meta property="og:url" content="https://example.github.io/repo/reports/">', index)
+        self.assertIn('<a href="/repo/reports/about/process">', index)
+        old = self.read("assay/old/index.html")
+        self.assertIn('href="https:&#x2F;&#x2F;example.github.io&#x2F;repo&#x2F;reports/"', old)
+        self.assertIn('src="https://example.github.io/repo/reports/logo.png"', old)
+        for rel in ("index.html", "atom.xml", "sitemap.xml", "assay/old/index.html", f"assay/{ID_A}/index.html"):
+            self.assertNotIn("reports.example.test", self.read(rel), rel)
+
     def test_notes_replace_the_default_text(self):
         self.assays[0]["notes"] = "<p>Measured twice.</p>"
         self.save()
@@ -195,12 +212,80 @@ class RefusesBrokenInput(FixtureSite):
         (self.src / "pages" / "about" / "scoring.html").unlink()
         self.assertBuildFails("/about/scoring")
 
+    def test_root_relative_link_that_escapes_a_subdirectory_site(self):
+        page = self.src / "pages" / "about" / "process.html"
+        page.write_text(page.read_text() + '<p><a href="/about/scoring">works only at a host root</a></p>\n')
+        self.build()  # fine when the site is the whole host
+        with self.assertRaises(build.BuildError) as caught:
+            self.build("https://example.github.io/repo/reports")
+        self.assertIn("/about/scoring", str(caught.exception))
+        self.assertIn("outside this site", str(caught.exception))
+
     def test_static_file_colliding_with_a_generated_page(self):
         (self.src / "static" / "index.html").write_text("stray")
         self.assertBuildFails("index.html")
 
 
+class CombinedSite(FixtureSite):
+    """--pages: the main site at the root, the reports under /reports/."""
+
+    def setUp(self):
+        super().setUp()
+        self.www = Path(self.tmp.name) / "www"
+        self.www.mkdir()
+        (self.www / "index.html").write_text("<html><head></head><body>home</body></html>")
+        (self.www / "404.html").write_text(
+            '<html><head><meta http-equiv="refresh" content="0; url=/"></head><body><a href="/">home</a></body></html>')
+
+    def pages(self, base_url):
+        return build.build_pages(self.www, self.src, self.out, base_url)
+
+    def test_layout_and_addresses(self):
+        self.pages("https://example.github.io/repo/")
+        self.assertEqual(self.read("index.html"), "<html><head></head><body>home</body></html>")
+        for rel in ("reports/index.html", "reports/atom.xml", f"reports/assay/{ID_A}/index.html",
+                    f"reports/static/assay/lamp a--{ID_A}--R00.ies"):
+            self.assertTrue((self.out / rel).is_file(), rel)
+        self.assertIn("https:&#x2F;&#x2F;example.github.io&#x2F;repo&#x2F;reports/main.css", self.read("reports/index.html"))
+        self.assertIn("<loc>https://example.github.io/repo/reports/</loc>", self.read("reports/sitemap.xml"))
+
+    def test_not_found_page_leads_home_in_a_subdirectory(self):
+        self.pages("https://example.github.io/repo")
+        page = self.read("404.html")
+        self.assertIn('content="0; url=/repo/"', page)
+        self.assertIn('href="/repo/"', page)
+
+    def test_not_found_page_is_untouched_at_a_domain_root(self):
+        self.pages("https://www.example.test")
+        self.assertEqual(self.read("404.html"), (self.www / "404.html").read_text())
+
+    def test_main_site_is_not_given_the_reports_analytics_tag(self):
+        self.pages("https://example.github.io/repo")
+        self.assertNotIn(b"googletagmanager", (self.out / "index.html").read_bytes())
+        self.assertIn(GTAG, (self.out / "reports" / "index.html").read_bytes())
+
+    def test_refuses_a_relative_address_or_a_colliding_folder(self):
+        with self.assertRaises(build.BuildError):
+            self.pages("example.github.io/repo")
+        (self.www / "reports").mkdir()
+        with self.assertRaises(build.BuildError):
+            self.pages("https://example.github.io/repo")
+
+    def test_changed_not_found_page_is_reported_rather_than_left_wrong(self):
+        (self.www / "404.html").write_text("<html><head></head><body>gone</body></html>")
+        with self.assertRaises(build.BuildError):
+            self.pages("https://example.github.io/repo")
+
+
 class RealSite(unittest.TestCase):
+    def test_combined_site_builds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "pages"
+            build.build_pages(ROOT / "www", ROOT / "reports", out, "https://example.github.io/repo")
+            self.assertTrue((out / "index.html").is_file())
+            self.assertTrue((out / "reports" / "index.html").is_file())
+            self.assertIn('url=/repo/"', (out / "404.html").read_text())
+
     def test_reports_site_builds(self):
         with tempfile.TemporaryDirectory() as tmp:
             info = build.build_reports(ROOT / "reports", Path(tmp) / "reports")
@@ -218,7 +303,9 @@ class RealSite(unittest.TestCase):
         for ref in local:
             self.assertTrue((www / ref).is_file(), ref)
         # Nothing is loaded from another site: links out are plain <a> elements.
-        external = re.findall(r'<(?:link|script|img|iframe)\b[^>]*(?:href|src)="(https?:[^"]+)"', html)
+        # (rel="canonical" names the page's own address; it loads nothing.)
+        loading = re.sub(r'<link rel="canonical"[^>]*>', "", html)
+        external = re.findall(r'<(?:link|script|img|iframe)\b[^>]*(?:href|src)="(https?:[^"]+)"', loading)
         self.assertEqual(external, [])
         self.assertNotIn("http", css.replace("https://openfontlicense.org", ""))
 
