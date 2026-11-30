@@ -1,0 +1,14 @@
+<h1> {{ title }} </h1>
+<div style="font-family: monospace;">
+
+</div>
+<hr/>
+
+{{ notes | safe }}
+
+<hr/>
+
+View the current report <a href="{{ base_url }}/static/assay/{{ file_stem }}.html">here</a>. Download the latest IES file <a href="{{ base_url }}/static/assay/{{ file_stem }}.ies">here</a>. Download the latest spectrum data <a href="{{ base_url }}/static/assay/{{ file_stem }}-spectrum.csv">here</a>.
+
+<br/>
+<br/>
