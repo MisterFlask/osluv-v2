@@ -1,0 +1,13 @@
+# Build output
+/dist/
+/reports/public/
+
+# Tooling
+node_modules/
+__pycache__/
+.venv/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+*.swp
