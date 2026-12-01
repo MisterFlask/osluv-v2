@@ -1,0 +1,508 @@
+/* reports-v2: the published reports' headline values, side by side.
+
+   Colours, type and widths follow www/styles.css. Two parts: a table to
+   compare luminaires across, then one sheet per luminaire. */
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("fonts/schibsted-grotesk-english.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+0000-00A0, U+00A2-00A9, U+00AC-00AE, U+00B0-00B7, U+00B9-00BA, U+00BC-00BE, U+00D7, U+00F7, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-21BB, U+2212, U+2215, U+F8FF, U+FEFF, U+FFFD;
+}
+
+:root {
+  --ink: oklch(14.5% 0 0);
+  --ink-strong: oklch(21% 0.034 264.665);
+  --muted: oklch(44.6% 0.03 256.802);
+  --faint: oklch(55.1% 0.027 264.364);
+  --link: oklch(54.6% 0.245 262.881);
+  --link-hover: oklch(42.4% 0.199 265.638);
+  --rule: oklch(92.8% 0.006 264.531);
+  --wash: oklch(98.5% 0.002 247.839);
+
+  /* Every bar is the same blue: a bar shows how large a value is, not
+     whether large is good. */
+  --bar: oklch(68% 0.14 262.881);
+  --track: oklch(94.5% 0.012 262.881);
+
+  --font-body: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-display: "Schibsted Grotesk", var(--font-body);
+
+  --page-width: 1400px;
+  --gutter: 16px;
+  --cell-x: 12px;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  font-synthesis: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+sub,
+sup {
+  font-size: 0.75em;
+  line-height: 0;
+}
+
+.top,
+main {
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Top bar: logo, and the way back */
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 20px;
+}
+
+.top img {
+  display: block;
+}
+
+.top-link {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Introduction */
+
+.intro {
+  padding-block: 24px 40px;
+}
+
+h1 {
+  margin-bottom: 20px;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.intro p {
+  max-width: 76ch;
+  color: var(--muted);
+}
+
+.intro p + p {
+  margin-top: 12px;
+}
+
+/* The comparison table */
+
+.compare h2,
+.sheet h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.compare h2 {
+  margin-bottom: 16px;
+}
+
+.scroll {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 12px var(--cell-x);
+  border-bottom: 1px solid var(--rule);
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.start {
+  border-left: 1px solid var(--rule);
+}
+
+.num {
+  text-align: right;
+}
+
+/* Wording may wrap; figures, dates and names of files may not */
+
+td.text {
+  min-width: 9em;
+  white-space: normal;
+}
+
+/* Headings: the report's table names above, its row labels below */
+
+thead th {
+  padding-block: 10px;
+  background: var(--wash);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.3;
+  vertical-align: bottom;
+  white-space: normal;
+}
+
+thead th.group {
+  color: var(--ink-strong);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: top;
+}
+
+/* sort.js puts each sortable heading in a button */
+
+thead button {
+  all: unset;
+  cursor: pointer;
+}
+
+/* Two small arrowheads; the one in use is drawn alone and in blue */
+
+thead button::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 10px;
+  margin-left: 5px;
+  background: var(--faint);
+  opacity: 0.6;
+  -webkit-mask: var(--arrows) center / contain no-repeat;
+  mask: var(--arrows) center / contain no-repeat;
+  --arrows: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 10'%3E%3Cpath d='M3.5 0 7 4H0zM3.5 10 0 6h7z'/%3E%3C/svg%3E");
+}
+
+thead [aria-sort] button::after {
+  background: var(--link);
+  opacity: 1;
+}
+
+thead [aria-sort="ascending"] button::after {
+  --arrows: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 10'%3E%3Cpath d='M3.5 0 7 4H0z'/%3E%3C/svg%3E");
+}
+
+thead [aria-sort="descending"] button::after {
+  --arrows: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 10'%3E%3Cpath d='M3.5 10 0 6h7z'/%3E%3C/svg%3E");
+}
+
+thead [aria-sort] {
+  color: var(--ink);
+}
+
+thead button:focus-visible,
+.scroll:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* The luminaire's name stays in view while the rest scrolls sideways */
+
+.lamp {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #fff;
+  box-shadow: 1px 0 0 var(--rule);
+}
+
+thead .lamp {
+  background: var(--wash);
+}
+
+tbody .lamp {
+  min-width: 13em;
+  white-space: normal;
+}
+
+tbody .lamp a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.thumb {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* A value and, under it, its size against the largest in the column */
+
+td.bar {
+  position: relative;
+  padding-bottom: 20px;
+}
+
+td.bar::before,
+td.bar::after {
+  content: "";
+  position: absolute;
+  left: var(--cell-x);
+  top: calc(50% + 10px);  /* just under the figure, however tall the row */
+  height: 4px;
+  border-radius: 0 2px 2px 0;
+}
+
+td.bar::before {
+  right: var(--cell-x);
+  background: var(--track);
+}
+
+td.bar::after {
+  width: calc(var(--share) * (100% - 2 * var(--cell-x)));
+  background: var(--bar);
+}
+
+/* What the headings mean, in the reports' words */
+
+.notes {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.notes div {
+  max-width: 100ch;
+}
+
+.notes div + div {
+  margin-top: 6px;
+}
+
+.notes dt {
+  display: inline;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.notes dt::after {
+  content: " \2014 ";
+  color: var(--faint);
+  font-weight: 400;
+}
+
+.notes dd {
+  display: inline;
+}
+
+/* One sheet per luminaire */
+
+.lamps {
+  margin-top: 56px;
+}
+
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding-block: 36px 12px;
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 8px;
+}
+
+.sheet header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+.sheet header p:empty,
+.note:empty,
+.group dl:empty {
+  display: none;
+}
+
+.configuration,
+.revision {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.configuration {
+  margin-top: 4px;
+}
+
+.sheet .links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  font-size: 14px;
+}
+
+.sheet .links .report {
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: var(--link);
+  color: #fff;
+  font-weight: 500;
+}
+
+.picture {
+  width: 100%;
+  max-width: 260px;
+  aspect-ratio: 4 / 3;
+}
+
+.picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left top;
+}
+
+.groups {
+  columns: 3 250px;
+  column-gap: 48px;
+}
+
+.group {
+  break-inside: avoid;
+  padding-bottom: 28px;
+}
+
+.group h3 {
+  margin-bottom: 6px;
+  color: var(--ink-strong);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.note {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.group dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+  gap: 16px;
+  padding-block: 7px;
+  border-top: 1px solid var(--rule);
+  font-size: 14px;
+}
+
+.group dt {
+  color: var(--muted);
+}
+
+.group dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  a:hover {
+    color: var(--link-hover);
+  }
+
+  .sheet .links .report:hover {
+    background: var(--link-hover);
+    color: #fff;
+  }
+
+  tbody tr:hover > * {
+    background: var(--wash);
+  }
+}
+
+/* Phone: the name column gives up its picture so more of the table shows */
+
+@media (max-width: 47.99rem) {
+  tbody .lamp {
+    min-width: 8.5em;
+  }
+
+  .thumb {
+    display: none;
+  }
+}
+
+/* Tablet and up: the picture sits beside the facts */
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 28px;
+  }
+
+  h1 {
+    font-size: 36px;
+  }
+
+  .sheet {
+    grid-template-columns: 240px minmax(0, 1fr);
+    column-gap: 48px;
+  }
+
+  .sheet header {
+    grid-column: 1 / -1;
+  }
+}

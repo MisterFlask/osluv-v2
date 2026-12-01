@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Build the OSLUV websites into dist/.
 
-    python3 build.py                                    # dist/www and dist/reports
+    python3 build.py                                    # dist/www, dist/reports and dist/reports-v2
     python3 build.py --base-url http://localhost:8001   # reports links point at a local preview
-    python3 build.py --pages https://example.github.io/repo   # dist/pages: both sites as one
+    python3 build.py --pages https://example.github.io/repo   # dist/pages: all of it as one site
 
 www/ is published as it is. The reports site is generated from:
 
@@ -15,6 +15,10 @@ www/ is published as it is. The reports site is generated from:
     reports/static/        files published at the site root as they are
     reports/legacy/        frozen files the old server answered for
 
+reports-v2 is one page: the same reports' headline values side by side, read
+out of the report files themselves (report_data.py) and laid out as
+reports-v2/facts.json says. It links to the reports site for everything else.
+
 The build stops with an explanation if a listed report has no files, or if
 a generated page links to something that is not in the output.
 
@@ -25,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import html
 import json
 import re
 import shutil
@@ -33,6 +38,10 @@ import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))  # report_data.py sits beside this file
+
+import report_data  # noqa: E402
 
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 PLACEHOLDER = re.compile(r"\{\{\s*(\w+)\s*(\|\s*safe\s*)?\}\}")
@@ -65,8 +74,9 @@ def xml_escape(text: str) -> str:
 class Templates:
     """`{{ name }}` inserts an escaped value, `{{ name | safe }}` a raw one."""
 
-    def __init__(self, directory: Path):
+    def __init__(self, directory: Path, escape=escape):
         self.directory = directory
+        self.escape = escape
 
     def render(self, name: str, **values: str) -> str:
         path = self.directory / name
@@ -76,7 +86,7 @@ class Templates:
             key = match.group(1)
             if key not in values:
                 raise BuildError(f"{path}: no value for {{{{ {key} }}}}")
-            return values[key] if match.group(2) else escape(values[key])
+            return values[key] if match.group(2) else self.escape(values[key])
 
         return PLACEHOLDER.sub(fill, text)
 
@@ -363,21 +373,199 @@ def build_www(src: Path, out: Path) -> int:
     return sum(1 for p in out.rglob("*") if p.is_file())
 
 
-def build_pages(www: Path, reports: Path, out: Path, base_url: str) -> dict:
-    """Both sites as one, for a host that gives a repository a single site.
+AMOUNT = re.compile(r"\$\s*(\d[\d,]*\.?\d*)")
+LEADING_NUMBER = re.compile(r"\s*(\d[\d,]*\.?\d*)")
 
-    The main site sits at the root and the reports under /reports/.
-    `base_url` is where the root will be served, for example
-    https://example.github.io/repo or https://www.osluv.org.
+
+def sort_number(text: str):
+    """The number a value sorts by, or None if it has none.
+
+    A price anywhere in the value, else the number the value starts with:
+    "$1,095 (not incl. tariffs)" is 1095, "Complementary ($1,350)" is 1350,
+    "0.6mW (0.4%)" is 0.6, "N/A" has none.
+    """
+    match = AMOUNT.search(text) or LEADING_NUMBER.match(text)
+    return float(match.group(1).replace(",", "")) if match else None
+
+
+def load_layout(path: Path) -> list[dict]:
+    """reports-v2/facts.json: which of a report's facts the page shows, in order."""
+    raw = read_json(path)
+    if not isinstance(raw, list) or not raw:
+        raise BuildError(f"{path}: expected a list of groups")
+    for n, group in enumerate(raw, 1):
+        where = f"{path}, group {n}"
+        if not isinstance(group, dict) or not isinstance(group.get("group"), str):
+            raise BuildError(f'{where}: needs "group", the heading of a table in the reports')
+        facts = group.get("facts")
+        if not isinstance(facts, list) or not all(isinstance(f, dict) and isinstance(f.get("fact"), str) for f in facts):
+            raise BuildError(f'{where}: "facts" must be a list of {{"fact": "the label as the reports print it"}}')
+    return raw
+
+
+def check_page_links(page: Path, out: Path, reports_url: str, reports_out: Path | None):
+    """Every file the page uses must be beside it, and every link into the
+    reports site must lead somewhere, when that site was built alongside."""
+    broken = []
+    for raw in LINK.findall(page.read_text(encoding="utf-8")):
+        href = html.unescape(raw)
+        if href.startswith(reports_url + "/"):
+            if reports_out is None:
+                continue
+            root, path = reports_out, href[len(reports_url) + 1:]
+        elif re.match(r"[a-z][a-z0-9+.-]*:|//|#", href):
+            continue  # another site, or a place on this page
+        else:
+            root, path = out, href
+        path = urllib.parse.unquote(re.split(r"[?#]", path)[0])
+        candidates = [path + "index.html"] if path.endswith("/") or not path else [path, path + "/index.html"]
+        if not any((root / c).is_file() for c in candidates):
+            broken.append(f"  {href}")
+    if broken:
+        raise BuildError(f"{page.name} links to pages or files that are not in the built site:\n" + "\n".join(broken))
+
+
+def build_reports_v2(src: Path, reports: Path, out: Path, reports_url: str | None = None,
+                     reports_out: Path | None = None) -> dict:
+    """One page: every listed report's headline values, side by side.
+
+    The values are read out of the report files as they stand; facts.json
+    only chooses which to show and which become columns of the table.
+    Links lead to the reports site at `reports_url`. If that site has just
+    been built into `reports_out`, the links are checked against it.
+    """
+    site = read_json(reports / "site.json")
+    reports_url = (reports_url or site["base_url"]).rstrip("/")
+    layout = load_layout(src / "facts.json")
+    templates = Templates(src / "templates", escape=html.escape)
+    assays = load_assays(reports, site["default_notes"])
+    assays.sort(key=lambda a: a.id, reverse=True)
+    assays.sort(key=lambda a: a.date, reverse=True)  # newest first, as on the reports index
+
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    copy_tree(src / "static", out)
+    if (out / "index.html").exists():
+        raise BuildError(f"{src / 'static' / 'index.html'} would be replaced by the generated page")
+
+    notes = []  # worth a line in the build's output
+    lamps = []  # (assay, the values in its report, its picture)
+    for assay in assays:
+        try:
+            report = report_data.read_report(reports / "assays" / f"{assay.file_stem}.html")
+        except report_data.ReportError as err:
+            report = report_data.Report()
+            notes.append(f"{assay.title}: {err}, so no values are shown for it")
+        picture = f"images/{assay.id}--{assay.revision}.jpg"
+        if (src / picture).is_file():
+            (out / "images").mkdir(exist_ok=True)
+            shutil.copyfile(src / picture, out / picture)
+        else:
+            if report.has_image:
+                notes.append(f"{assay.title} ({assay.revision}) has no picture; run scripts/make_thumbnails.py")
+            picture = None
+        lamps.append((assay, report, picture))
+
+    # The table: one column for each fact marked "compare".
+    columns = [(group, fact) for group in layout for fact in group["facts"] if fact.get("compare")]
+    column_headers, labels = [], {}
+    cells = [[] for _ in lamps]
+    for col, (group, fact) in enumerate(columns, 1):
+        facts = [report.find(group["group"], fact["fact"]) for _, report, _ in lamps]
+        numbers = [sort_number(f.value.plain) if f else None for f in facts]
+        numeric = any(n is not None for n in numbers)
+        largest = max((n for n in numbers if n is not None), default=0)
+        # A bar needs every value to be a plain measurement: "161.9mW", not "$1,095" or "N/A".
+        bars = largest > 0 and all(f.value.plain[:1].isdigit() for f in facts if f)
+        kind = ("num" if bars else "text") + ("" if col > 1 and columns[col - 2][0] is group else " start")
+        labels[id(fact)] = next((f.label.html for f in facts if f), html.escape(fact["fact"]))
+        column_headers.append(templates.render(
+            "column_header.html", kind=kind, sort="number" if numeric else "text", col=str(col),
+            label=labels[id(fact)]))
+        for row, f, n in zip(cells, facts, numbers):
+            row.append(templates.render(
+                "cell.html", kind=kind + (" bar" if bars and f else ""),
+                sort=("" if f is None else f.value.plain if not numeric else "" if n is None else repr(n)),
+                share=f"{n / largest:.3f}" if bars and f else "0",
+                value=f.value.html if f else ""))
+
+    group_headers, key = [], []
+    for group in layout:
+        compared = [fact for g, fact in columns if g is group]
+        if not compared:
+            continue
+        group_headers.append(templates.render("group_header.html", span=str(len(compared)), heading=group["group"]))
+        if group.get("note"):
+            key.append(templates.render("note.html", label=html.escape(group["group"]), note=group["note"]))
+        key.extend(templates.render("note.html", label=labels[id(fact)], note=fact["note"])
+                   for fact in compared if fact.get("note"))
+
+    def link(assay, suffix):
+        return f"{reports_url}/static/assay/{urllib.parse.quote(assay.file_stem)}{suffix}"
+
+    rows, sheets, blanks = [], [], []
+    for (assay, report, picture), row in zip(lamps, cells):
+        rows.append(templates.render(
+            "row.html", id=assay.id, title=assay.title, cells="".join(row).rstrip("\n"),
+            thumb=templates.render("image.html", src=picture, alt="").strip() if picture else "",
+            date=assay.date.isoformat(), date_text=f"{assay.date:%B} {assay.date.day}, {assay.date.year}",
+            report_url=link(assay, ".html")))
+
+        # The sheet: every fact in facts.json that this report has, under the report's own headings.
+        groups, blank = [], 0
+        for group in layout:
+            in_report = report.group(group["group"])
+            facts = [in_report.find(fact["fact"]) if in_report else None for fact in group["facts"]]
+            blank += facts.count(None)
+            shown = "".join(templates.render("fact.html", label=f.label.html, value=f.value.html) for f in facts if f)
+            note = in_report.note.html if in_report and in_report.note else ""
+            if shown or note:
+                groups.append(templates.render("group.html", heading=group["group"], note=note, facts=shown))
+        if blank:
+            blanks.append(f"{assay.title} ({blank})")
+        sheets.append(templates.render(
+            "lamp.html", id=assay.id, title=assay.title,
+            subtitle=report.subtitle.html if report.subtitle else "",
+            revision_line=report.revision_line.html if report.revision_line else "",
+            image=templates.render("image.html", src=picture, alt=assay.title).strip() if picture else "",
+            groups="".join(groups).rstrip("\n"), simulate=urllib.parse.quote(assay.title),
+            report_url=link(assay, ".html"), ies_url=link(assay, ".ies"), spectrum_url=link(assay, "-spectrum.csv")))
+    if blanks:
+        notes.append("left blank where a report does not give a value: " + ", ".join(blanks))
+
+    page = out / "index.html"
+    page.write_bytes(templates.render(
+        "page.html", title=site["title"], reports_url=reports_url, publication_col=str(len(columns) + 1),
+        group_headers="".join(group_headers).rstrip("\n"), column_headers="".join(column_headers).rstrip("\n"),
+        rows="".join(rows).rstrip("\n"), notes="".join(key).rstrip("\n"),
+        lamps="".join(sheets).rstrip("\n")).encode("utf-8"))
+    tagged = add_analytics(out, site["analytics_id"]) if site.get("analytics_id") else 0
+    check_page_links(page, out, reports_url, reports_out)
+    return {"lamps": len(lamps), "tagged": tagged, "notes": notes, "reports_url": reports_url,
+            "files": sum(1 for p in out.rglob("*") if p.is_file())}
+
+
+def build_pages(www: Path, reports: Path, out: Path, base_url: str, reports_v2: Path | None = None) -> dict:
+    """Everything as one site, for a host that gives a repository a single site.
+
+    The main site sits at the root, the reports under /reports/ and, if
+    `reports_v2` is given, that page under /reports-v2/. `base_url` is where
+    the root will be served, for example https://example.github.io/repo or
+    https://www.osluv.org.
     """
     parts = urllib.parse.urlsplit(base_url)
     if parts.scheme not in ("http", "https") or not parts.netloc:
         raise BuildError(f"--pages needs a full URL such as https://example.github.io/repo, got {base_url!r}")
     base_url = base_url.rstrip("/")
-    if (www / "reports").exists():
-        raise BuildError(f"{www / 'reports'} would collide with the reports site in the combined layout")
+    for name in ("reports", "reports-v2"):
+        if (www / name).exists():
+            raise BuildError(f"{www / name} would collide with /{name}/ in the combined layout")
     files = build_www(www, out)
     info = build_reports(reports, out / "reports", f"{base_url}/reports")
+    if reports_v2 is not None:
+        info["v2"] = build_reports_v2(reports_v2, reports, out / "reports-v2", f"{base_url}/reports", out / "reports")
+        files += info["v2"]["files"]
 
     # The main site's 404 page sends visitors to "/". When the site lives in
     # a subdirectory (example.github.io/repo/), home is that subdirectory.
@@ -399,27 +587,38 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Build the OSLUV websites into dist/.")
     ap.add_argument("--out", type=Path, default=ROOT / "dist", help="output directory (default: dist)")
     ap.add_argument("--base-url", help="override the reports site's base URL, e.g. for a local preview")
-    ap.add_argument("--only", choices=("www", "reports"), help="build just one of the two sites")
+    ap.add_argument("--only", choices=("www", "reports", "reports-v2"), help="build just one of the sites")
     ap.add_argument("--pages", metavar="URL",
-                    help="build one combined site into <out>/pages: the main site at URL, reports at URL/reports")
+                    help="build one combined site into <out>/pages: the main site at URL, reports at URL/reports, "
+                         "reports-v2 at URL/reports-v2")
     args = ap.parse_args(argv)
     if args.pages and (args.only or args.base_url):
         ap.error("--pages cannot be combined with --only or --base-url")
     try:
         if args.pages:
-            info = build_pages(ROOT / "www", ROOT / "reports", args.out / "pages", args.pages)
+            info = build_pages(ROOT / "www", ROOT / "reports", args.out / "pages", args.pages, ROOT / "reports-v2")
             print(f"pages:   {info['files']} files -> {args.out / 'pages'} "
-                  f"(main site at {args.pages.rstrip('/')}/, {info['assays']} reports at {args.pages.rstrip('/')}/reports/)")
+                  f"(main site at {args.pages.rstrip('/')}/, {info['assays']} reports at {args.pages.rstrip('/')}/reports/, "
+                  f"reports-v2 at {args.pages.rstrip('/')}/reports-v2/)")
+            for note in info["v2"]["notes"]:
+                print(f"  note: reports-v2: {note}")
             return 0
-        if args.only != "reports":
+        if args.only in (None, "www"):
             count = build_www(ROOT / "www", args.out / "www")
             print(f"www:     {count} files -> {args.out / 'www'}")
-        if args.only != "www":
+        if args.only in (None, "reports"):
             info = build_reports(ROOT / "reports", args.out / "reports", args.base_url)
             print(f"reports: {info['files']} files -> {args.out / 'reports'} "
                   f"({info['assays']} reports, {info['pages']} pages, analytics tag added to {info['tagged']} pages)")
             for name in info["unlisted"]:
                 print(f"  note: {name} is in reports/assays/ but not in assays.json; published, not linked")
+        if args.only in (None, "reports-v2"):
+            info = build_reports_v2(ROOT / "reports-v2", ROOT / "reports", args.out / "reports-v2", args.base_url,
+                                    args.out / "reports" if args.only is None else None)
+            print(f"reports-v2: {info['files']} files -> {args.out / 'reports-v2'} "
+                  f"({info['lamps']} luminaires, linking to {info['reports_url']}/)")
+            for note in info["notes"]:
+                print(f"  note: {note}")
     except BuildError as err:
         print(f"build failed: {err}", file=sys.stderr)
         return 1

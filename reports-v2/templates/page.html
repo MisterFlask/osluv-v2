@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="OSLUV UV-C Lamp Reports">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.png">
+  <link rel="preload" href="fonts/schibsted-grotesk-english.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="sort.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a href="./"><img src="osluv-logo.svg" alt="The OSLUV Project" width="112" height="42"></a>
+    <a class="top-link" href="https://www.osluv.org">Back to main site</a>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>{{ title }}</h1>
+      <p>This website hosts the <a href="{{ reports_url }}/">photo/radio/goniometric assay reports</a> the OSLUV project produces about UV-C luminaire. You may wish to read more <a href="{{ reports_url }}/about/process/">about our process</a> or <a href="{{ reports_url }}/about/scoring/">about our scoring values</a>. Completed and published reports are listed below.</p>
+      <p>Email <a href="mailto:contact@osluv.org">contact@osluv.org</a> for questions about OSLUV's testing process; to request a report for a luminaire; or to raise an issue with a published report.</p>
+    </section>
+
+    <!-- One row per luminaire, one column per fact marked "compare" in facts.json. -->
+    <section class="compare">
+      <h2 id="quick-facts">Quick Facts</h2>
+      <div class="scroll" role="region" aria-labelledby="quick-facts" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2" class="lamp" data-sort="text" data-col="0">Luminaire</th>
+{{ group_headers | safe }}
+              <th scope="col" rowspan="2" class="text start" data-sort="text" data-col="{{ publication_col }}" aria-sort="descending">Publication</th>
+              <th scope="col" rowspan="2" class="text">Links</th>
+            </tr>
+            <tr>
+{{ column_headers | safe }}
+            </tr>
+          </thead>
+          <tbody>
+{{ rows | safe }}
+          </tbody>
+        </table>
+      </div>
+      <dl class="notes">
+{{ notes | safe }}
+      </dl>
+    </section>
+
+    <!-- One sheet per luminaire, with every fact listed in facts.json. -->
+    <section class="lamps">
+{{ lamps | safe }}
+    </section>
+  </main>
+</body>
+</html>

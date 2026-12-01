@@ -1,0 +1,19 @@
+      <article class="sheet" id="{{ id }}">
+        <header>
+          <div>
+            <h2>{{ title }}</h2>
+            <p class="configuration">{{ subtitle | safe }}</p>
+            <p class="revision">{{ revision_line | safe }}</p>
+          </div>
+          <p class="links">
+            <a class="report" href="{{ report_url }}">Report</a>
+            <a href="{{ ies_url }}">IES</a>
+            <a href="{{ spectrum_url }}">Spectrum</a>
+            <a href="https://illuminate.osluv.org/?preview_lamp={{ simulate }}">Simulate</a>
+          </p>
+        </header>
+        <figure class="picture">{{ image | safe }}</figure>
+        <div class="groups">
+{{ groups | safe }}
+        </div>
+      </article>

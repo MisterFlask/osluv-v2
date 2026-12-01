@@ -281,9 +281,10 @@ class RealSite(unittest.TestCase):
     def test_combined_site_builds(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "pages"
-            build.build_pages(ROOT / "www", ROOT / "reports", out, "https://example.github.io/repo")
+            build.build_pages(ROOT / "www", ROOT / "reports", out, "https://example.github.io/repo", ROOT / "reports-v2")
             self.assertTrue((out / "index.html").is_file())
             self.assertTrue((out / "reports" / "index.html").is_file())
+            self.assertTrue((out / "reports-v2" / "index.html").is_file())
             self.assertIn('url=/repo/"', (out / "404.html").read_text())
 
     def test_reports_site_builds(self):

@@ -9,5 +9,6 @@ reports/legacy/** -text
 migration/** -text linguist-generated
 
 *.png binary
+*.jpg binary
 *.woff2 binary
 *.ico binary

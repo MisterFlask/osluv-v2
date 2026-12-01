@@ -1,0 +1,49 @@
+[
+  {
+    "group": "Considered Article",
+    "facts": [
+      {"fact": "Manufacturer"},
+      {"fact": "— Model Name"},
+      {"fact": "— Model Number"},
+      {"fact": "— Production Date"},
+      {"fact": "Acquisition Date"},
+      {"fact": "Acquisition Price", "compare": true},
+      {"fact": "Acquisition Method"}
+    ]
+  },
+  {
+    "group": "Power & Pattern",
+    "note": "(All reported values after stabilization)",
+    "facts": [
+      {"fact": "Total UVC Optical Power", "compare": true},
+      {"fact": "1m Peak Irradiance", "compare": true}
+    ]
+  },
+  {
+    "group": "Safety",
+    "facts": [
+      {"fact": "Power above 240nm", "compare": true,
+       "note": "OSLUV considers the High-S(λ) region of UV light to extend from 240nm to 300nm. This is the region of the spectrum that most contributes to the safety limit according to ANSI/IES RP 27.1-22 and allied standards."},
+      {"fact": "Equivalent 222nm Eye S(λ) Power"},
+      {"fact": "w_s / S(222nm) (ANSI/IES Eye Limit)", "compare": true,
+       "note": "A lower value is better, and a perfectly monochromatic source would receive a value of 100%."}
+    ]
+  },
+  {
+    "group": "Exposure Limits",
+    "note": "The minimum \"fail-safe\" deployment distance (where it would be impossible for an individual to exceed the exposure limit) for an installation consisting of only this source.",
+    "facts": [
+      {"fact": "IES/ANSI Eye", "compare": true},
+      {"fact": "IES/ANSI Skin", "compare": true},
+      {"fact": "IEC", "compare": true}
+    ]
+  },
+  {
+    "group": "Electrical Characteristics",
+    "facts": [
+      {"fact": "Test power supply"},
+      {"fact": "Power Draw (avg, real)", "compare": true},
+      {"fact": "Electrical Efficiency (W_UV-C/W_AC)"}
+    ]
+  }
+]
