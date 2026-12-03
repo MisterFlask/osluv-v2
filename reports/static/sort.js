@@ -43,11 +43,6 @@
       if (column === sortedBy) heading.setAttribute("aria-sort", ascending ? "ascending" : "descending");
       else heading.removeAttribute("aria-sort");
     });
-    published.forEach(function (row) {
-      Array.prototype.forEach.call(row.cells, function (cell, column) {
-        cell.classList.toggle("sorted", column === sortedBy);
-      });
-    });
   }
 
   headings.forEach(function (heading, column) {

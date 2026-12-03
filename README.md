@@ -87,7 +87,7 @@ The build refuses to finish if a listed report is missing a file, and names the 
 
 ### The comparison on the index
 
-The index shows the reports side by side: one row per lamp, one column per headline figure, with a bar under each figure showing its size against the largest in its column. A visitor can sort by any column.
+The index shows the reports side by side: one row per lamp, one column per headline figure. A visitor can sort by any column.
 
 The figures are not typed in anywhere. The build reads them out of each report's `.html` file, so the index cannot disagree with the report it links to:
 

@@ -391,15 +391,11 @@ def build_reports(src: Path, out: Path, base_url: str | None = None, main_url: s
     # Index: newest first; same-day reports in reverse id order, as before.
     listed = sorted(assays, key=lambda a: a.id, reverse=True)
     listed.sort(key=lambda a: a.date, reverse=True)
-    # Each value is drawn with a bar: its size against the largest in its column.
-    largest = {key: max(float(a.facts[key] or 0) for a in assays) or 1.0 for key, *_ in COLUMNS}
-
     def cell(a: Assay, key: str, unit: str) -> str:
         value = a.facts[key]
         if value is None:
             return templates.render("index_cell_blank.html")
-        return templates.render("index_cell.html", value=value, unit=unit,
-                                bar=f"{100 * float(value) / largest[key]:.1f}")
+        return templates.render("index_cell.html", value=value, unit=unit)
 
     rows = "".join(
         templates.render("index_row.html", base_url=base_url, title=a.title, file_stem=a.file_stem,

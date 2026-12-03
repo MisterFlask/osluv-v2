@@ -171,13 +171,6 @@ class BuildsTheSite(FixtureSite):
         self.assertIn('<span class="value">0.689<span class="unit"> m</span></span>', self.row("Lamp A"))
         self.assertIn('<span class="value">1.6<span class="unit">%</span></span>', self.row("Lamp A"))
 
-    def test_bars_show_each_figure_against_the_largest_in_its_column(self):
-        self.build()
-        sizes = {title: re.findall(r"--size: ([\d.]+)%", self.row(title)) for title in ("Lamp A", "Lamp B &amp; Co", "Lamp C")}
-        self.assertEqual([sizes[title][0] for title in sizes], ["50.0", "100.0", "25.0"])  # 50, 100 and 25 mW
-        self.assertEqual(sizes["Lamp C"][2], "100.0")  # the most power above 240 nm
-        self.assertEqual(sizes["Lamp A"][4], "40.0")   # 0.2% against Lamp C's 0.5%
-
     def test_a_figure_the_report_does_not_give_is_left_blank(self):
         self.build()
         row = self.row("Lamp B &amp; Co")  # no electrical measurements in this one
