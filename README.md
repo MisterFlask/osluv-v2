@@ -62,6 +62,8 @@ That writes `dist/pages`. To confirm the published site serves exactly that, fil
 python3 scripts/check_deployment.py dist/pages https://misterflask.github.io/osluv-v2
 ```
 
+The two sites link to each other by their own addresses: the main page's "Lamp Reports" card goes to `reports.osluv.org`, and "Back to main site" on the reports goes to `www.osluv.org`. In the combined build both links are pointed at the copies published together, so a visitor stays on the one site.
+
 A Pages site can answer for one custom domain only, so this layout cannot by itself serve both `www.osluv.org` and `reports.osluv.org`; the separate `dist/www` and `dist/reports` builds are for hosting them under their own names.
 
 ## Publishing a report
@@ -87,12 +89,12 @@ The build refuses to finish if a listed report is missing a file, and names the 
 
 | Path | Purpose |
 | --- | --- |
-| `site.json` | Base URL, site title, Google Analytics id. |
+| `site.json` | Base URL, site title, Google Analytics id, and the main site's address for the "Back to main site" link. |
 | `assays.json` | The published reports. |
 | `assays/` | Report files exactly as the generator produced them. Published under `/static/assay/`. |
 | `pages/` | Extra pages. `pages/about/process.html` becomes `/about/process/`. The first line gives the title: `<!-- title: About our Process -->`. |
 | `templates/` | Page templates. `{{ name }}` inserts a value, `{{ name \| safe }}` inserts HTML without escaping. |
-| `static/` | Files published at the site root unchanged (stylesheet, logo, robots.txt, 404 page). |
+| `static/` | Files published at the site root unchanged (stylesheet, logo, heading font, robots.txt, 404 page). `logo.png` is only for the pages in `legacy/`; the others use `logo.svg`. |
 | `legacy/` | Files the previous server still answered for although its own index no longer mentioned them. See below. |
 
 The analytics tag is added to every HTML file during the build, including the report files. The previous server did this in nginx while serving; doing it in the build keeps the files in `assays/` untouched and works on any host.
@@ -119,7 +121,9 @@ Both sites were live before this repository existed: `www` was published from Fi
 python3 scripts/check_against_capture.py dist/reports migration/reports.osluv.org/manifest.json
 ```
 
-At the time of the copy, the build served all 44 addresses the old server did: 30 byte for byte, and 14 differing only in that the logo is now served by the site itself rather than loaded from a Squarespace address. The templates reproduce the old pages exactly, oddities included (commented-out tags, `&#x2F;` in links), so that this comparison is possible. Once the old server is retired they can be tidied freely.
+At the time of the copy, the build served all 44 addresses the old server did: 30 byte for byte, and 14 differing only in that the logo is now served by the site itself rather than loaded from a Squarespace address.
+
+The pages have been redesigned since, to look like the main site. The index, the lamp and about pages and the stylesheet (13 addresses) therefore no longer match the old server, and the check only confirms they are still served. The report files, feeds, sitemap and the rest are still compared byte for byte, which is why links in the pages and the feed still read `&#x2F;` for `/`, as the old generator wrote them.
 
 If the old server is still running when the domains are switched, capture it again first so nothing published in the meantime is lost:
 

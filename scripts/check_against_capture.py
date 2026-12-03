@@ -8,6 +8,11 @@ The manifest comes from scripts/mirror_site.py and records the sha256 of
 every URL the old server answered. For each of those, this finds the file
 the new site would serve at the same path and compares.
 
+The index, the lamp and about pages and the stylesheet were redesigned
+after the copy, so they can no longer match. For those this checks only
+that the address is still served; the report files, feeds and everything
+else are still compared byte for byte.
+
 This is a migration tool. Before switching DNS, capture the old site again
 (mirror_site.py --revalidate is cheap for the server) and run this, so
 nothing published in the meantime is lost. Once the old server is retired
@@ -21,6 +26,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 import urllib.parse
 from pathlib import Path
@@ -35,8 +41,19 @@ INTENDED = [
                b'fdff095d-cce4-4c73-9c79-85f71b7d2f59/Primary+Logo+Dark+Purple+Full+Color.png?format=1500w" class="logo"/>',
     },
 ]
+# Redesigned after the copy: the pages built from reports/templates/, and the
+# stylesheet. Only their presence is checked. The frozen pages in
+# reports/legacy/ share the /assay/<id>/ shape but still match the capture,
+# so they never get this far.
+REDESIGNED = re.compile(r"/(|main\.css|assay/|assay/[0-9a-f-]{36}/|about/[^/]+/)")
 # Files the new site adds on purpose.
-ADDED = {"logo.png": "local copy of the logo"}
+ADDED = {
+    "logo.png": "local copy of the logo, for the frozen pages in reports/legacy/",
+    "logo.svg": "the logo the redesigned pages use",
+    "favicon.png": "browser tab icon",
+    "fonts/schibsted-grotesk-english.woff2": "heading typeface of the redesigned pages",
+    "fonts/NOTICE.txt": "the typeface's licence notice",
+}
 
 
 def file_for(site: Path, url: str) -> Path:
@@ -63,7 +80,7 @@ def main(argv=None) -> int:
 
     entries = json.loads(args.manifest.read_text(encoding="utf-8"))["entries"]
     live = [e for e in entries if e.get("status") == 200]
-    identical, adjusted, problems, served = 0, 0, [], set()
+    identical, adjusted, redesigned, problems, served = 0, 0, 0, [], set()
 
     for entry in live:
         built = file_for(args.site, entry["url"])
@@ -80,6 +97,9 @@ def main(argv=None) -> int:
             restored = restored.replace(change["new"], change["old"])
         if hashlib.sha256(restored).hexdigest() == entry["sha256"]:
             adjusted += 1
+            continue
+        if REDESIGNED.fullmatch(urllib.parse.urlsplit(entry["url"]).path):
+            redesigned += 1
             continue
         detail = f"built {len(data)} bytes, captured {entry['bytes']} bytes"
         if args.capture:
@@ -103,6 +123,7 @@ def main(argv=None) -> int:
     print(f"  {adjusted} identical apart from an intended change:")
     for change in INTENDED:
         print(f"      - {change['why']}")
+    print(f"  {redesigned} redesigned since the copy, checked for presence only")
     for rel in extra:
         print(f"note: /{rel} is in the build but was not on the old site")
     if dead:

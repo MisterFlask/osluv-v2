@@ -1,21 +1,19 @@
-<h1> OSLUV Reports </h1>
-<hr/>
+<h1>OSLUV Reports</h1>
 
 <p>This website hosts the photo/radio/goniometric assay reports the OSLUV project produces about UV-C luminaire. You may wish to read more <a href="{{ base_path | safe }}/about/process">about our process</a> or <a href="{{ base_path | safe }}/about/scoring">about our scoring values</a>. Completed and published reports are listed below.</p>
-<p>Email <a href="mailto:contact@osluv.org" style="font-variant: small-caps;">contact@osluv.org</a> for questions about OSLUV's testing process; to request a report for a luminaire; or to raise an issue with a published report.</p>
+<p>Email <a href="mailto:contact@osluv.org">contact@osluv.org</a> for questions about OSLUV's testing process; to request a report for a luminaire; or to raise an issue with a published report.</p>
 
-
-
-<!-- <h3>Assays by publication date</h3> -->
-<hr/>
-<table style="margin:auto;">
-	<thead>
-		<tr>
-			<th>Publication</th>
-			<th>Luminaire</th>
-			<th colspan=4>Links</th>
-			<th>Revision</th>
+<!-- On a narrow screen the stylesheet stacks each row's cells. The roles
+     keep this a table for screen readers when it no longer looks like one. -->
+<table class="reports" role="table">
+	<thead role="rowgroup">
+		<tr role="row">
+			<th role="columnheader" scope="col">Luminaire</th>
+			<th role="columnheader" scope="col">Publication</th>
+			<th role="columnheader" scope="col">Revision</th>
+			<th role="columnheader" scope="col">Links</th>
 		</tr>
 	</thead>
-
-{{ rows | safe }}</table>
+	<tbody role="rowgroup">
+{{ rows | safe }}	</tbody>
+</table>

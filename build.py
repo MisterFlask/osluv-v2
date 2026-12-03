@@ -7,7 +7,7 @@
 
 www/ is published as it is. The reports site is generated from:
 
-    reports/site.json      base URL, site title, analytics id
+    reports/site.json      base URL, site title, analytics id, main site's address
     reports/assays.json    the published reports: id, title, date, revision
     reports/assays/        the report files, published under /static/assay/
     reports/pages/         extra pages (about/...), one HTML fragment each
@@ -262,8 +262,12 @@ def add_analytics(out: Path, analytics_id: str) -> int:
     return count
 
 
-def check_links(out: Path, base_url: str, generated: set):
-    """Every same-site link in a generated page must lead to a built file."""
+def check_links(out: Path, base_url: str, generated: set, main_url: str):
+    """Every same-site link in a generated page must lead to a built file.
+
+    `main_url` is the one address that may share this site's host without
+    being part of it: the main site, when both are published together.
+    """
     broken = []
     base = urllib.parse.urlsplit(base_url)
     base_path = base.path.rstrip("/")  # non-empty when the site lives in a subdirectory
@@ -273,6 +277,8 @@ def check_links(out: Path, base_url: str, generated: set):
         page_url = f"{base_url}/{rel[:-len('index.html')] if rel.endswith('index.html') else rel}"
         for raw in LINK.findall((out / rel).read_text(encoding="utf-8")):
             href = raw.replace("&#x2F;", "/").replace("&amp;", "&").replace("&#x27;", "'").replace("&quot;", '"')
+            if href == main_url:
+                continue
             target = urllib.parse.urlsplit(urllib.parse.urljoin(page_url, href))
             if (target.scheme, target.netloc) != (base.scheme, base.netloc):
                 continue  # another site
@@ -288,9 +294,10 @@ def check_links(out: Path, base_url: str, generated: set):
         raise BuildError("links to pages or files that are not in the built site:\n" + "\n".join(shown))
 
 
-def build_reports(src: Path, out: Path, base_url: str | None = None) -> dict:
+def build_reports(src: Path, out: Path, base_url: str | None = None, main_url: str | None = None) -> dict:
     site = read_json(src / "site.json")
     base_url = (base_url or site["base_url"]).rstrip("/")
+    main_url = main_url or site["main_url"]  # where "Back to main site" leads
     templates = Templates(src / "templates")
     assays = load_assays(src, site["default_notes"])
     if not assays:
@@ -309,7 +316,7 @@ def build_reports(src: Path, out: Path, base_url: str | None = None) -> dict:
 
     def page(rel: str, title: str | None, content: str):
         write(out, rel, templates.render(
-            "base.html", base_url=base_url, content=content,
+            "base.html", base_url=base_url, main_url=main_url, content=content,
             page_title=f"{title} - {site['title']}" if title else site["title"]), generated)
 
     # Index: newest first; same-day reports in reverse id order, as before.
@@ -317,7 +324,8 @@ def build_reports(src: Path, out: Path, base_url: str | None = None) -> dict:
     listed.sort(key=lambda a: a.date, reverse=True)
     rows = "".join(
         templates.render("index_row.html", base_url=base_url, title=a.title, file_stem=a.file_stem,
-                         revision=a.revision, date_short=a.date.strftime("%m/%d/%y"),
+                         revision=a.revision, date_iso=a.date.isoformat(),
+                         date=f"{a.date:%b} {a.date.day}, {a.date.year}",  # Jun 11, 2025
                          permalink=f"{base_url}/assay/{a.id}/")
         for a in listed)
     # "" at a host's root, "/repo/reports" when the site lives in a subdirectory.
@@ -328,7 +336,7 @@ def build_reports(src: Path, out: Path, base_url: str | None = None) -> dict:
 
     for a in assays:
         page(f"assay/{a.id}/index.html", a.title,
-             templates.render("assay.html", base_url=base_url, title=a.title,
+             templates.render("assay.html", base_url=base_url, site_title=site["title"], title=a.title,
                               file_stem=a.file_stem, notes=a.notes))
 
     pages = []
@@ -340,13 +348,14 @@ def build_reports(src: Path, out: Path, base_url: str | None = None) -> dict:
         rel = path.relative_to(src / "pages").with_suffix("").as_posix()
         pages.append(rel)
         page(f"{rel}/index.html", match.group(1),
-             templates.render("page.html", title=match.group(1), body=text[match.end():]))
+             templates.render("page.html", base_url=base_url, site_title=site["title"],
+                              title=match.group(1), body=text[match.end():]))
 
     write(out, "atom.xml", atom_feed(site, base_url, assays), generated)
     write(out, "sitemap.xml", sitemap(base_url, pages, assays), generated)
 
     tagged = add_analytics(out, site["analytics_id"]) if site.get("analytics_id") else 0
-    check_links(out, base_url, generated)
+    check_links(out, base_url, generated, main_url)
 
     listed_files = {name for a in assays for name in a.files}
     unlisted = sorted(p.name for p in (src / "assays").iterdir() if p.is_file() and p.name not in listed_files)
@@ -369,6 +378,10 @@ def build_pages(www: Path, reports: Path, out: Path, base_url: str) -> dict:
     The main site sits at the root and the reports under /reports/.
     `base_url` is where the root will be served, for example
     https://example.github.io/repo or https://www.osluv.org.
+
+    The two sites link to each other by their own addresses
+    (www.osluv.org, reports.osluv.org). Here those links are pointed at the
+    copies published together, so a visitor stays on the one site.
     """
     parts = urllib.parse.urlsplit(base_url)
     if parts.scheme not in ("http", "https") or not parts.netloc:
@@ -376,12 +389,21 @@ def build_pages(www: Path, reports: Path, out: Path, base_url: str) -> dict:
     base_url = base_url.rstrip("/")
     if (www / "reports").exists():
         raise BuildError(f"{www / 'reports'} would collide with the reports site in the combined layout")
+    home = parts.path.rstrip("/") + "/"  # "/" on a domain of its own, "/repo/" on example.github.io/repo
     files = build_www(www, out)
-    info = build_reports(reports, out / "reports", f"{base_url}/reports")
+
+    # Links from the main site to the reports site's own address lead to the
+    # copy under /reports/ instead.
+    canonical = read_json(reports / "site.json")["base_url"].rstrip("/")
+    to_reports = re.compile(r'href="%s(?:/|(?="))' % re.escape(canonical))
+    for path in sorted(out.rglob("*.html")):
+        text = path.read_text(encoding="utf-8")
+        if to_reports.search(text):
+            path.write_bytes(to_reports.sub(f'href="{home}reports/', text).encode("utf-8"))
+    info = build_reports(reports, out / "reports", f"{base_url}/reports", main_url=f"{base_url}/")
 
     # The main site's 404 page sends visitors to "/". When the site lives in
     # a subdirectory (example.github.io/repo/), home is that subdirectory.
-    home = parts.path.rstrip("/") + "/"
     page = out / "404.html"
     if home != "/" and page.is_file():
         text = page.read_text(encoding="utf-8")

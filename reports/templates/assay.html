@@ -1,14 +1,10 @@
-<h1> {{ title }} </h1>
-<div style="font-family: monospace;">
-
-</div>
-<hr/>
+<a href="{{ base_url }}/" class="crumb">{{ site_title }}</a>
+<h1>{{ title }}</h1>
 
 {{ notes | safe }}
 
-<hr/>
-
-View the current report <a href="{{ base_url }}/static/assay/{{ file_stem }}.html">here</a>. Download the latest IES file <a href="{{ base_url }}/static/assay/{{ file_stem }}.ies">here</a>. Download the latest spectrum data <a href="{{ base_url }}/static/assay/{{ file_stem }}-spectrum.csv">here</a>.
-
-<br/>
-<br/>
+<div class="links">
+	<a href="{{ base_url }}/static/assay/{{ file_stem }}.html" class="primary">View the current report</a>
+	<a href="{{ base_url }}/static/assay/{{ file_stem }}.ies">Download the latest IES file</a>
+	<a href="{{ base_url }}/static/assay/{{ file_stem }}-spectrum.csv">Download the latest spectrum data</a>
+</div>

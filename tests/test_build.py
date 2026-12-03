@@ -33,12 +33,13 @@ class FixtureSite(unittest.TestCase):
         self.out = Path(self.tmp.name) / "out"
         shutil.copytree(ROOT / "reports" / "templates", self.src / "templates")
         shutil.copytree(ROOT / "reports" / "pages", self.src / "pages")
-        (self.src / "static").mkdir()
-        (self.src / "static" / "main.css").write_text("body{}")
-        (self.src / "static" / "logo.png").write_bytes(b"png")
+        # Stand-ins for the files the page template refers to.
+        for name in ("main.css", "logo.svg", "logo.png", "favicon.png", "fonts/schibsted-grotesk-english.woff2"):
+            (self.src / "static" / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.src / "static" / name).write_bytes(b"stand-in")
         (self.src / "assays").mkdir()
         (self.src / "site.json").write_text(json.dumps({
-            "base_url": "https://reports.example.test", "title": "Test Reports",
+            "base_url": "https://reports.example.test", "main_url": "https://www.example.test", "title": "Test Reports",
             "analytics_id": "G-TEST", "default_notes": "<p>No notes.</p>"}))
         self.assays = [
             {"id": ID_A, "title": "Lamp A", "date": "2024-05-24", "revision": 0},
@@ -83,8 +84,8 @@ class BuildsTheSite(FixtureSite):
         index = self.read("index.html")
         order = [index.index(f"&#x2F;assay&#x2F;{i}&#x2F;") for i in (ID_C, ID_B, ID_A)]
         self.assertEqual(order, sorted(order))  # C is newest; B before A on their shared day
-        self.assertIn("01&#x2F;02&#x2F;25", index)
-        self.assertRegex(index, r"\s+R12\s")
+        self.assertIn('<time datetime="2025-01-02">Jan 2, 2025</time>', index)
+        self.assertIn(">R12<", index)
         self.assertIn("Lamp B &amp; Co", index)
 
     def test_feed_and_sitemap(self):
@@ -148,6 +149,16 @@ class BuildsTheSite(FixtureSite):
         self.assertIn('src="https://example.github.io/repo/reports/logo.png"', old)
         for rel in ("index.html", "atom.xml", "sitemap.xml", "assay/old/index.html", f"assay/{ID_A}/index.html"):
             self.assertNotIn("reports.example.test", self.read(rel), rel)
+
+    def test_every_page_links_back_to_the_main_site(self):
+        self.build()
+        for rel in ("index.html", f"assay/{ID_A}/index.html", "about/process/index.html"):
+            self.assertIn('<a href="https:&#x2F;&#x2F;www.example.test" class="link">', self.read(rel), rel)
+
+    def test_pages_below_the_index_link_up_to_it(self):
+        self.build()
+        for rel in (f"assay/{ID_A}/index.html", "about/process/index.html"):
+            self.assertIn('<a href="https:&#x2F;&#x2F;reports.example.test/" class="crumb">Test Reports</a>', self.read(rel), rel)
 
     def test_notes_replace_the_default_text(self):
         self.assays[0]["notes"] = "<p>Measured twice.</p>"
@@ -259,6 +270,25 @@ class CombinedSite(FixtureSite):
         self.pages("https://www.example.test")
         self.assertEqual(self.read("404.html"), (self.www / "404.html").read_text())
 
+    def test_the_two_sites_link_to_each_other_where_they_are_published(self):
+        (self.www / "index.html").write_text(
+            '<html><head></head><body><a href="https://reports.example.test/">reports</a>'
+            '<a href="https://reports.example.test/about/process/">process</a>'
+            '<a href="https://reports.example.test.elsewhere.test/">not ours</a></body></html>')
+        self.pages("https://example.github.io/repo")
+        home = self.read("index.html")
+        self.assertIn('<a href="/repo/reports/">reports</a>', home)
+        self.assertIn('<a href="/repo/reports/about/process/">process</a>', home)
+        self.assertIn('<a href="https://reports.example.test.elsewhere.test/">not ours</a>', home)
+        for rel in ("reports/index.html", f"reports/assay/{ID_A}/index.html"):
+            self.assertIn('<a href="https:&#x2F;&#x2F;example.github.io&#x2F;repo&#x2F;" class="link">', self.read(rel), rel)
+
+    def test_link_to_the_reports_at_a_domain_root(self):
+        (self.www / "index.html").write_text(
+            '<html><head></head><body><a href="https://reports.example.test">reports</a></body></html>')
+        self.pages("https://www.example.test")
+        self.assertIn('<a href="/reports/">reports</a>', self.read("index.html"))
+
     def test_main_site_is_not_given_the_reports_analytics_tag(self):
         self.pages("https://example.github.io/repo")
         self.assertNotIn(b"googletagmanager", (self.out / "index.html").read_bytes())
@@ -308,6 +338,21 @@ class RealSite(unittest.TestCase):
         external = re.findall(r'<(?:link|script|img|iframe)\b[^>]*(?:href|src)="(https?:[^"]+)"', loading)
         self.assertEqual(external, [])
         self.assertNotIn("http", css.replace("https://openfontlicense.org", ""))
+
+    def test_main_site_links_to_the_reports_site(self):
+        # By the address in reports/site.json, which is what --pages looks for
+        # when it points the link at the copy published alongside.
+        reports = json.loads((ROOT / "reports" / "site.json").read_text())["base_url"]
+        self.assertIn(f'href="{reports}/"', (ROOT / "www" / "index.html").read_text(encoding="utf-8"))
+
+    def test_reports_stylesheet_refers_only_to_files_it_ships(self):
+        static = ROOT / "reports" / "static"
+        css = (static / "main.css").read_text(encoding="utf-8")
+        refs = re.findall(r'url\("([^"]+)"\)', css)
+        self.assertGreaterEqual(len(refs), 1)
+        for ref in refs:
+            self.assertTrue((static / ref).is_file(), ref)
+        self.assertNotIn("http", css)
 
     def test_main_site_builds(self):
         with tempfile.TemporaryDirectory() as tmp:

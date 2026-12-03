@@ -1,1 +1,375 @@
-body{line-height:1.4;font-size:22px;color:#282828;background:#e0e0e0;font-family:"Times New Roman",Times,serif;overflow-y:scroll;margin:0;padding:0}#master-container{max-width:920px;margin:40px auto;padding:0 10px}#brand-box-top{width:100%;height:5em;background-color:#452d7a;margin:0}.logo{height:100%}#brand-box-top>#right{float:right;height:100%;padding-top:1.75em;padding-right:2em}#brand-box-top>#right>.link{color:#fff;font-family:sans;text-decoration:none;font-weight:bold;font-size:12pt}h1,h2,h3{line-height:1.2;margin-bottom:10px;margin-top:10px}h1{font-size:55px}header{text-align:center}.sitepath{font-size:18px;font-family:monospace}.center{display:block;margin-left:auto;margin-right:auto}p{margin-bottom:.2in;margin-top:.2in}pre{overflow-x:auto;padding:5px;border-radius:8px;margin-top:3px;margin-bottom:3px;line-height:1.1}table,th,td{border:1px solid #000;border-collapse:collapse}th,td{padding-left:5px;padding-right:5px;text-align:left}
+/* reports.osluv.org
+
+   Looks like www.osluv.org: the same typefaces, colours and background
+   glows, and the logo in the same place.
+
+   The header and container are named as the previous site named them
+   (#brand-box-top, .logo, #right, .link, #master-container). The frozen
+   pages in reports/legacy/ still use those names and load this stylesheet,
+   so they get the same look. */
+
+/* Schibsted Grotesk, used for headings and lamp names. The file covers
+   English text; anything else falls back to the body font. */
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("fonts/schibsted-grotesk-english.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+0000-00A0, U+00A2-00A9, U+00AC-00AE, U+00B0-00B7, U+00B9-00BA, U+00BC-00BE, U+00D7, U+00F7, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-21BB, U+2212, U+2215, U+F8FF, U+FEFF, U+FFFD;
+}
+
+:root {
+  --ink: oklch(14.5% 0 0);
+  --ink-strong: oklch(21% 0.034 264.665);
+  --muted: oklch(44.6% 0.03 256.802);
+  --faint: oklch(55.1% 0.027 264.364);
+  --link: oklch(54.6% 0.245 262.881);
+  --link-hover: oklch(42.4% 0.199 265.638);
+  --brand: #452d7a; /* the logo's purple */
+  /* Translucent, so rules and outlines sit well on the glows too. */
+  --rule: oklch(21% 0.034 264.665 / 0.1);
+  --outline: oklch(21% 0.034 264.665 / 0.18);
+
+  --font-body: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-display: "Schibsted Grotesk", var(--font-body);
+
+  --page-width: 1400px;
+  --gutter: 1.75rem;
+  --ease: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+html {
+  line-height: 1.5;
+  font-family: var(--font-body);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+}
+
+/* Background glows, the same two as on the main site. They stay put while
+   the page scrolls. */
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+body::before {
+  --size: clamp(300px, 85vw, 1200px);
+  top: calc(-0.4 * var(--size));
+  left: calc(100vw - 0.8 * var(--size));
+  background: radial-gradient(circle calc(0.8 * var(--size)) at 90.3% 29.6%, rgb(139 181 255 / 0.9), rgb(244 254 255 / 0.65) 84.32%);
+}
+
+body::after {
+  --size: clamp(200px, 60vw, 800px);
+  bottom: calc(-0.4 * var(--size));
+  left: calc(-0.2 * var(--size));
+  background: radial-gradient(circle calc(1.0125 * var(--size)) at 85.5% 86.9%, rgb(255 137 58 / 0.31), rgb(255 255 228 / 0.196) 84.32%);
+}
+
+/* Header: logo, and the way back to the main site */
+
+#brand-box-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding: 3.5rem var(--gutter) 0;
+}
+
+#brand-box-top .logo {
+  display: block;
+  min-width: 0;
+}
+
+#brand-box-top img.logo {
+  width: 10.5rem;
+  max-width: 100%;
+  height: auto;
+}
+
+#right .link {
+  font-size: 0.875rem;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--ease);
+}
+
+#right .link::before {
+  content: "\2190\00a0";
+}
+
+/* Page content */
+
+#master-container {
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding: 4rem var(--gutter) 6rem;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+h1 {
+  margin: 0 0 1.5rem;
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+p {
+  max-width: 46rem;
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color var(--ease);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+hr {
+  max-width: 46rem;
+  height: 0;
+  margin: 1.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+/* The link above a page's title that leads back to the list */
+
+.crumb {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.crumb::after {
+  content: "\00a0/";
+  color: var(--faint);
+}
+
+/* Links to a report and its files, drawn as buttons */
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.links a {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--outline);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.6);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  color: var(--ink-strong);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--ease), background-color var(--ease), border-color var(--ease);
+}
+
+.links a.primary {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+}
+
+.links a:focus-visible {
+  border-radius: 999px;
+}
+
+/* On a lamp's own page the buttons follow the notes */
+
+#master-container > .links {
+  margin-top: 2rem;
+}
+
+/* The list of reports */
+
+.reports {
+  width: 100%;
+  max-width: 62rem;
+  margin-top: 3rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.reports th {
+  padding: 0 1.5rem 0.75rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.reports td {
+  padding: 1rem 1.5rem 1rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.reports th:last-child,
+.reports td:last-child {
+  padding-right: 0;
+  text-align: right;
+}
+
+.reports .name a {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.reports .date {
+  white-space: nowrap;
+}
+
+.reports .revision span {
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.375rem;
+  background: oklch(21% 0.034 264.665 / 0.06);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+  color: var(--ink-strong);
+}
+
+.reports .links {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+
+/* Hover colours, only where the device can hover */
+
+@media (hover: hover) {
+  a:hover,
+  .reports .name a:hover {
+    color: var(--link-hover);
+  }
+
+  #right .link:hover,
+  .crumb:hover {
+    color: var(--ink-strong);
+  }
+
+  .links a:hover {
+    border-color: var(--ink-strong);
+    background: #fff;
+    color: var(--ink-strong);
+  }
+
+  .links a.primary:hover {
+    border-color: var(--ink-strong);
+    background: var(--ink-strong);
+    color: #fff;
+  }
+
+  .reports tbody tr:hover {
+    background: oklch(21% 0.034 264.665 / 0.03);
+  }
+}
+
+/* Below 768px a row no longer fits on one line. Each report becomes a
+   block: name and revision, then the date, then the buttons. */
+
+@media (max-width: 47.99rem) {
+  #master-container {
+    padding-top: 3rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  .reports,
+  .reports tbody {
+    display: block;
+  }
+
+  .reports thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .reports tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .reports tbody tr:first-child {
+    border-top: 1px solid var(--rule);
+  }
+
+  .reports td {
+    padding: 0;
+    border: 0;
+  }
+
+  .reports .date {
+    grid-row: 2;
+  }
+
+  .reports .revision {
+    grid-area: 1 / 2;
+  }
+
+  .reports td:last-child {
+    grid-column: 1 / -1;
+    margin-top: 0.75rem;
+  }
+
+  .reports .links {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.375rem;
+  }
+
+  .reports .links a {
+    padding-inline: 0.75rem;
+  }
+}

@@ -2,40 +2,35 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-	<!-- <meta property="og:image:height" content="319"> -->
-	<!-- <meta property="og:image:width" content="609"> -->
 	<meta property="og:title" content="OSLUV Reports">
 	<meta property="og:description" content="OSLUV UV-C Lamp Reports">
-	<!-- <meta property="og:image" content="https://assay.osluv.org/static/opengraph/og-image.jpg"> -->
 	<meta property="og:url" content="{{ base_url | safe }}/">
 	<meta property="og:type" content="website">
 
-    <title>{{ page_title }}</title>
+	<title>{{ page_title }}</title>
 
-    <link rel="stylesheet" href="{{ base_url }}/main.css" />
-    <!-- <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.2/css/all.css" integrity="sha384-fnmOCqbTlWIlj8LyTjo7mOUStjsKC4pOpQbqyi7RrhN7udi9RwhKkMHpvLbHG9Sr" crossorigin="anonymous"> -->
-
-    
+	<link rel="icon" href="{{ base_url }}/favicon.png">
+	<link rel="preload" href="{{ base_url }}/fonts/schibsted-grotesk-english.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="stylesheet" href="{{ base_url }}/main.css">
 </head>
 
 <body>
-	
-	<div id="brand-box-top">
-		<a href="{{ base_url }}/" class="logo"><img src="{{ base_url }}/logo.png" class="logo"/></a>
+
+	<header id="brand-box-top">
+		<a href="{{ base_url }}/" class="logo"><img src="{{ base_url }}/logo.svg" class="logo" alt="The OSLUV Project" width="168" height="63"></a>
 		<div id="right">
-			<a href="https://www.osluv.org" class="link">Back to main site</a>
+			<a href="{{ main_url }}" class="link">Back to main site</a>
 		</div>
-	</div>
-	<div id="master-container">
-		
-    	
+	</header>
+
+	<main id="master-container">
+
 {{ content | safe }}
-    	
-    </div>
-    
+	</main>
+
 </body>
 
 </html>
