@@ -62,7 +62,7 @@ That writes `dist/pages`. To confirm the published site serves exactly that, fil
 python3 scripts/check_deployment.py dist/pages https://misterflask.github.io/osluv-v2
 ```
 
-The two sites link to each other by their own addresses: the main page's "Lamp Reports" card goes to `reports.osluv.org`, and "Back to main site" on the reports goes to `www.osluv.org`. In the combined build both links are pointed at the copies published together, so a visitor stays on the one site.
+The two sites link to each other by their own addresses: the main page's "Benchmarking for Far-UVC devices" card goes to `reports.osluv.org`, and "Back to main site" on the reports goes to `www.osluv.org`. In the combined build both links are pointed at the copies published together, so a visitor stays on the one site.
 
 A Pages site can answer for one custom domain only, so this layout cannot by itself serve both `www.osluv.org` and `reports.osluv.org`; the separate `dist/www` and `dist/reports` builds are for hosting them under their own names.
 
