@@ -1,13 +1,13 @@
-		<tr role="row">
-			<td role="cell" class="name"><a href="{{ permalink }}">{{ title }}</a></td>
-			<td role="cell" class="date"><time datetime="{{ date_iso }}">{{ date }}</time></td>
-			<td role="cell" class="revision"><span>{{ revision }}</span></td>
-			<td role="cell">
-				<div class="links">
+			<tr role="row">
+				<th role="rowheader" scope="row" class="lamp">
+					<a href="{{ permalink }}" class="name">{{ title }}</a>
+					<span class="meta"><time datetime="{{ date_iso }}">{{ date }}</time> <span class="revision" title="Revision">{{ revision }}</span></span>
+					<span class="tested-as">{{ tested_as }}</span>
+				</th>
+{{ cells | safe }}				<td role="cell" class="links">
 					<a href="{{ base_url }}/static/assay/{{ file_stem }}.html" class="primary">Report</a>
 					<a href="{{ base_url }}/static/assay/{{ file_stem }}.ies">IES</a>
 					<a href="{{ base_url }}/static/assay/{{ file_stem }}-spectrum.csv">Spectrum</a>
 					<a href="https://illuminate.osluv.org/?preview_lamp={{ title }}">Simulate</a>
-				</div>
-			</td>
-		</tr>
+				</td>
+			</tr>

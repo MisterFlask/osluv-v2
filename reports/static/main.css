@@ -30,6 +30,15 @@
   --rule: oklch(21% 0.034 264.665 / 0.1);
   --outline: oklch(21% 0.034 264.665 / 0.18);
 
+  /* The comparison table sits on a solid surface, so its lamp names can
+     stay put while the figures scroll beneath them. */
+  --surface: #fff;
+  --surface-head: oklch(98.5% 0.002 247.839);
+  --surface-hover: oklch(98.3% 0.004 286);
+  /* Bars: the logo's purple, lighter until its column is the one sorted by. */
+  --bar: oklch(72% 0.08 295);
+  --bar-track: oklch(95.5% 0.014 295);
+
   --font-body: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --font-display: "Schibsted Grotesk", var(--font-body);
 
@@ -219,69 +228,243 @@ hr {
   margin-top: 2rem;
 }
 
-/* The list of reports */
+/* The comparison of reports: one row per lamp, one column per headline
+   value.
+
+   The rows are laid out here as grids rather than left to table layout,
+   so the figure columns are all one width (their bars share a scale to
+   the eye) and the links can sit in a different place at each width:
+     from 1280px   lamp | figures | links, on one line
+     from 896px    lamp | figures, with the links under the figures
+     below that    lamp, then the figures, then the links; the figures
+                   scroll sideways while the lamp and its links stay put */
+
+.compare {
+  margin-top: 3rem;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: 0 1px 2px oklch(21% 0.034 264.665 / 0.04), 0 16px 40px -16px oklch(21% 0.034 264.665 / 0.14);
+}
+
+.compare:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.reports,
+.reports thead,
+.reports tbody {
+  display: block;
+}
 
 .reports {
-  width: 100%;
-  max-width: 62rem;
-  margin-top: 3rem;
-  border-collapse: collapse;
+  --columns: minmax(12rem, 1.8fr) repeat(var(--figures), minmax(5.5rem, 1fr));
+  --inset: 1.5rem;
   font-size: 0.9375rem;
   line-height: 1.5;
 }
 
-.reports th {
-  padding: 0 1.5rem 0.75rem 0;
+.reports tr {
+  display: grid;
+  grid-template-columns: var(--columns);
+  column-gap: 1.5rem;
+  align-items: start;
+  padding: 1.25rem var(--inset);
   border-bottom: 1px solid var(--rule);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
+}
+
+.reports tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.reports th,
+.reports td {
+  padding: 0;
+  font-weight: inherit;
   text-align: left;
-  text-transform: uppercase;
+}
+
+/* Headings: a name, and under it the unit or what the figure refers to */
+
+.reports thead tr {
+  padding-block: 0.875rem;
+  background: var(--surface-head);
+}
+
+.reports thead th {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.reports thead small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
   color: var(--faint);
 }
 
-.reports td {
-  padding: 1rem 1.5rem 1rem 0;
-  border-bottom: 1px solid var(--rule);
+/* sort.js turns each heading into a button. An arrow after its name shows
+   the order when its column is the one sorted by, and hints on hover. */
+
+.reports thead button {
+  all: unset;
+  display: block;
+  cursor: pointer;
 }
 
-.reports th:last-child,
-.reports td:last-child {
-  padding-right: 0;
-  text-align: right;
+.reports thead button .label::after {
+  content: "\2193";
+  margin-left: 0.25rem;
+  color: var(--faint);
+  opacity: 0;
+  transition: opacity var(--ease);
 }
 
-.reports .name a {
+.reports thead button:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.reports th[aria-sort] .label {
+  color: var(--ink);
+}
+
+.reports th[aria-sort] button .label::after {
+  color: var(--brand);
+  opacity: 1;
+}
+
+.reports th[aria-sort="ascending"] button .label::after {
+  content: "\2191";
+}
+
+/* A lamp: its name, when its report was published and at which revision,
+   and how it was set up for the test */
+
+.reports .name {
+  display: block;
   font-family: var(--font-display);
   font-size: 1.125rem;
+  line-height: 1.35;
   color: var(--ink);
   text-decoration: none;
 }
 
-.reports .date {
-  white-space: nowrap;
+.reports .meta,
+.reports .tested-as {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
 }
 
-.reports .revision span {
-  padding: 0.125rem 0.5rem;
+.reports .tested-as {
+  color: var(--faint);
+}
+
+.reports .tested-as:empty {
+  display: none;
+}
+
+.reports .revision {
+  margin-left: 0.25rem;
+  padding: 0.0625rem 0.375rem;
   border-radius: 0.375rem;
   background: oklch(21% 0.034 264.665 / 0.06);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   color: var(--ink-strong);
 }
 
+/* The links to a report's files: under its figures, the lamp to the left
+   of both */
+
+.reports tbody .lamp {
+  grid-row: span 2;
+}
+
 .reports .links {
+  grid-column: 2 / -1;
   flex-wrap: nowrap;
-  justify-content: flex-end;
+  gap: 0.375rem;
+  margin-top: 0.875rem;
+}
+
+.reports thead .links {
+  display: none;
+}
+
+.reports .links a {
+  padding: 0.125rem 0.625rem;
+  font-size: 0.8125rem;
+}
+
+/* A figure, and under it a bar: the figure's size against the largest in
+   its column. The figure is text; the bar only helps the eye rank. */
+
+.reports .value {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.reports .unit {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.reports .blank {
+  color: var(--faint);
+}
+
+.reports .bar {
+  display: block;
+  position: relative;
+  height: 0.375rem;
+  margin-top: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--bar-track);
+}
+
+.reports .bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--size);
+  min-width: 0.375rem;
+  border-radius: inherit;
+  background: var(--bar);
+  transition: background-color var(--ease);
+}
+
+.reports .sorted .bar::after {
+  background: var(--brand);
+}
+
+/* What the figures are, under the table */
+
+.note {
+  max-width: 46rem;
+  margin-top: 1.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--faint);
 }
 
 /* Hover colours, only where the device can hover */
 
 @media (hover: hover) {
   a:hover,
-  .reports .name a:hover {
+  .reports .name:hover {
     color: var(--link-hover);
   }
 
@@ -303,14 +486,42 @@ hr {
   }
 
   .reports tbody tr:hover {
-    background: oklch(21% 0.034 264.665 / 0.03);
+    background: var(--surface-hover);
+  }
+
+  .reports thead button:hover .label::after {
+    opacity: 1;
   }
 }
 
-/* Below 768px a row no longer fits on one line. Each report becomes a
-   block: name and revision, then the date, then the buttons. */
+/* From 1280px there is room for the links at the end of the row. */
 
-@media (max-width: 47.99rem) {
+@media (min-width: 80rem) {
+  .reports {
+    --columns: minmax(12rem, 1.8fr) repeat(var(--figures), minmax(5.5rem, 1fr)) 16.75rem;
+  }
+
+  .reports tbody .lamp {
+    grid-row: auto;
+  }
+
+  .reports .links {
+    grid-column: auto;
+    justify-content: flex-end;
+    margin-top: 0;
+  }
+
+  .reports thead .links {
+    display: block;
+    text-align: right;
+  }
+}
+
+/* Below 896px the lamp no longer fits beside its figures. It goes above
+   them, and the figures scroll sideways when they need more room than the
+   screen has; the lamp and its links stay where they are meanwhile. */
+
+@media (max-width: 55.99rem) {
   #master-container {
     padding-top: 3rem;
   }
@@ -319,57 +530,39 @@ hr {
     font-size: 2rem;
   }
 
-  .reports,
-  .reports tbody {
-    display: block;
-  }
-
-  .reports thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  .reports {
+    --column: 5.25rem;
+    --columns: repeat(var(--figures), minmax(var(--column), 1fr));
+    --inset: 1rem;
+    /* as wide as the box, or as its columns need if that is more */
+    min-width: calc(var(--figures) * (var(--column) + 1rem) - 1rem + 2 * var(--inset));
   }
 
   .reports tr {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: baseline;
-    gap: 0.25rem 1rem;
-    padding: 1.25rem 0;
-    border-bottom: 1px solid var(--rule);
+    column-gap: 1rem;
   }
 
-  .reports tbody tr:first-child {
-    border-top: 1px solid var(--rule);
+  .reports thead .lamp {
+    display: none;
   }
 
-  .reports td {
-    padding: 0;
-    border: 0;
-  }
-
-  .reports .date {
-    grid-row: 2;
-  }
-
-  .reports .revision {
-    grid-area: 1 / 2;
-  }
-
-  .reports td:last-child {
+  .reports tbody .lamp,
+  .reports tbody .links {
+    position: sticky;
+    left: var(--inset);
+    grid-row: auto;
     grid-column: 1 / -1;
+    justify-self: start;
+    /* the width of the box, less its border and the row's inset */
+    max-width: calc(100vw - 2 * var(--gutter) - 2 * var(--inset) - 2px);
+  }
+
+  .reports tbody .links {
+    flex-wrap: wrap;
     margin-top: 0.75rem;
   }
 
-  .reports .links {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 0.375rem;
-  }
-
-  .reports .links a {
-    padding-inline: 0.75rem;
+  .reports tbody .num {
+    margin-top: 1rem;
   }
 }

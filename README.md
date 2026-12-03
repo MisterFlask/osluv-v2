@@ -85,6 +85,24 @@ For a new revision of an existing report, add the new files, raise `revision`, a
 
 The build refuses to finish if a listed report is missing a file, and names the file. The index, the lamp's page, the Atom feed and the sitemap all come from `assays.json`; nothing else needs editing.
 
+### The comparison on the index
+
+The index shows the reports side by side: one row per lamp, one column per headline figure, with a bar under each figure showing its size against the largest in its column. A visitor can sort by any column.
+
+The figures are not typed in anywhere. The build reads them out of each report's `.html` file, so the index cannot disagree with the report it links to:
+
+| Column | Where in the report |
+| --- | --- |
+| UVC output | "Total UVC Optical Power" in the Quick Facts box |
+| Peak at 1 m | "1m Peak Irradiance" in the Quick Facts box |
+| Above 240 nm | the percentage beside "Power above 240nm" in the Quick Facts box |
+| Fail-safe distance | the distance on the 100.0% row of the IES/ANSI Eye table |
+| Efficiency | "Electrical Efficiency" in the electrical measurements, where the report has them |
+
+The line under a lamp's name saying how it was set up for the test is the bracketed line on the report's cover.
+
+If a report does not contain one of these figures the build stops and names the report and the figure, rather than publish a gap nobody chose. Efficiency is the exception: not every lamp had its power draw measured, and those show a dash. The columns are the `COLUMNS` list near the top of `build.py`, and `FACTS` beneath it says where each figure is looked for; adding, removing or reordering a column is a change to those two and nothing else. A figure that some reports will never have goes in `OPTIONAL_FACTS`.
+
 ## Layout of `reports/`
 
 | Path | Purpose |
@@ -94,7 +112,7 @@ The build refuses to finish if a listed report is missing a file, and names the 
 | `assays/` | Report files exactly as the generator produced them. Published under `/static/assay/`. |
 | `pages/` | Extra pages. `pages/about/process.html` becomes `/about/process/`. The first line gives the title: `<!-- title: About our Process -->`. |
 | `templates/` | Page templates. `{{ name }}` inserts a value, `{{ name \| safe }}` inserts HTML without escaping. |
-| `static/` | Files published at the site root unchanged (stylesheet, logo, heading font, robots.txt, 404 page). `logo.png` is only for the pages in `legacy/`; the others use `logo.svg`. |
+| `static/` | Files published at the site root unchanged (stylesheet, logo, heading font, robots.txt, 404 page). `logo.png` is only for the pages in `legacy/`; the others use `logo.svg`. `sort.js` sorts the index's comparison; without it the page is the same table in published order. |
 | `legacy/` | Files the previous server still answered for although its own index no longer mentioned them. See below. |
 
 The analytics tag is added to every HTML file during the build, including the report files. The previous server did this in nginx while serving; doing it in the build keeps the files in `assays/` untouched and works on any host.
@@ -123,7 +141,7 @@ python3 scripts/check_against_capture.py dist/reports migration/reports.osluv.or
 
 At the time of the copy, the build served all 44 addresses the old server did: 30 byte for byte, and 14 differing only in that the logo is now served by the site itself rather than loaded from a Squarespace address.
 
-The pages have been redesigned since, to look like the main site. The index, the lamp and about pages and the stylesheet (13 addresses) therefore no longer match the old server, and the check only confirms they are still served. The report files, feeds, sitemap and the rest are still compared byte for byte, which is why links in the pages and the feed still read `&#x2F;` for `/`, as the old generator wrote them.
+The pages have been redesigned since, to look like the main site, and the index now compares the reports' headline figures. The index, the lamp and about pages and the stylesheet (13 addresses) therefore no longer match the old server, and the check only confirms they are still served. The report files, feeds, sitemap and the rest are still compared byte for byte, which is why links in the pages and the feed still read `&#x2F;` for `/`, as the old generator wrote them.
 
 If the old server is still running when the domains are switched, capture it again first so nothing published in the meantime is lost:
 

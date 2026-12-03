@@ -15,8 +15,12 @@ www/ is published as it is. The reports site is generated from:
     reports/static/        files published at the site root as they are
     reports/legacy/        frozen files the old server answered for
 
-The build stops with an explanation if a listed report has no files, or if
-a generated page links to something that is not in the output.
+The index compares the reports' headline values. Those are read from the
+report files themselves (see COLUMNS), never typed in.
+
+The build stops with an explanation if a listed report has no files, if a
+headline value cannot be found in a report, or if a generated page links to
+something that is not in the output.
 
 Standard library only; Python 3.8 or newer.
 """
@@ -25,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import html
 import json
 import re
 import shutil
@@ -39,6 +44,39 @@ PLACEHOLDER = re.compile(r"\{\{\s*(\w+)\s*(\|\s*safe\s*)?\}\}")
 PAGE_TITLE = re.compile(r"\A<!--\s*title:\s*(.+?)\s*-->\n")
 LINK = re.compile(r"""\b(?:href|src)\s*=\s*"([^"]*)\"""")
 REPORT_SUFFIXES = (".html", ".ies", "-spectrum.csv")
+
+# The comparison on the index: one column per headline value of a report.
+# To add, drop or reorder a column, change this list; FACTS below says where
+# in a report each value is found.
+#   key, heading, the heading's second line, unit printed after the value
+COLUMNS = [
+    ("output",     "UVC output",         "mW",                 ""),
+    ("peak",       "Peak at 1\u00a0m",   "\u00b5W/cm\u00b2",           ""),
+    ("above_240",  "Above 240\u00a0nm",  "share of output",    "%"),
+    ("distance",   "Fail-safe distance", "ANSI/IES eye limit", " m"),
+    ("efficiency", "Efficiency",         "UV-C out \u00f7 AC in",   "%"),
+]
+
+# Where each value sits in a report file: the text that opens the part of the
+# report to look in, how far to look, and the pattern whose group is the
+# number as the report prints it.
+#   output, peak, above_240   the "Quick Facts" box on the first page
+#   distance                  the row of the IES/ANSI Eye exposure table at
+#                             which the eight-hour limit is exactly met
+#   efficiency                the electrical table, in reports that have one
+_NUMBER = rb"(\d+(?:\.\d+)?)"
+FACTS = {
+    "output":     (b"<b>Quick Facts</b>", 4000, rb"Total UVC Optical Power</td>\s*<td>" + _NUMBER + rb"mW<"),
+    "peak":       (b"<b>Quick Facts</b>", 4000, rb"1m Peak Irradiance</td>\s*<td>" + _NUMBER + rb"[^<\d]"),
+    "above_240":  (b"<b>Quick Facts</b>", 4000, rb"Power above 240nm</td>\s*<td>[^<(]*\(" + _NUMBER + rb"%\)"),
+    "distance":   (b"<h3>IES/ANSI Eye</h3>", 8000,
+                   rb"<td>" + _NUMBER + rb"m</td>\s*<td>[^<]*</td>\s*<td>[^<]*</td>\s*<td>100\.0%</td>"),
+    "efficiency": (b"<b>Electrical Efficiency</b>", 400, rb"</td>\s*<td[^>]*>\s*" + _NUMBER + rb"%"),
+}
+OPTIONAL_FACTS = {"efficiency"}  # power draw was not measured for every lamp
+# The line under the lamp's name on a report's cover: how the lamp was set up
+# for the test, when the report says.
+TESTED_AS = (b"REPORT OF TEST</h3>", 800, rb"</h1>\s*<h2[^>]*>([^<]*)</h2>")
 
 
 class BuildError(Exception):
@@ -107,6 +145,36 @@ class Assay:
         return [self.file_stem + suffix for suffix in REPORT_SUFFIXES]
 
 
+def find_in_report(data: bytes, where: tuple):
+    """The pattern's group, as text, or None if the report does not have it."""
+    opening, reach, pattern = where
+    at = data.find(opening)
+    if at == -1:
+        return None
+    match = re.search(pattern, data[at:at + reach])
+    return match.group(1).decode("utf-8") if match else None
+
+
+def read_report(path: Path):
+    """The headline values of a report file, and how the lamp was tested.
+
+    Values stay as the text the report prints ("98.2", "1.368"), so the
+    index shows the same digits as the report. A value the report does not
+    have is None; only those in OPTIONAL_FACTS may be.
+    """
+    data = path.read_bytes()
+    facts = {key: find_in_report(data, FACTS[key]) for key, *_ in COLUMNS}
+    absent = [heading for key, heading, *_ in COLUMNS if facts[key] is None and key not in OPTIONAL_FACTS]
+    if absent:
+        raise BuildError(
+            f"{path}: could not find {', '.join(absent)} in this report. The index compares these values "
+            f"across reports; FACTS in build.py says where each is looked for.")
+    tested_as = html.unescape(find_in_report(data, TESTED_AS) or "").strip()
+    if tested_as.startswith("("):  # the cover prints it in brackets
+        tested_as = tested_as[1:-1] if tested_as.endswith(")") else tested_as[1:]
+    return facts, tested_as.strip()
+
+
 def read_json(path: Path):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -132,6 +200,7 @@ def load_assays(src: Path, default_notes: str) -> list[Assay]:
             raise BuildError(
                 f"{assay.title} ({assay.revision}) is listed in assays.json but these files are not in "
                 f"{src / 'assays'}:\n  " + "\n  ".join(absent))
+        assay.facts, assay.tested_as = read_report(src / "assays" / assay.files[0])
     return assays
 
 
@@ -322,15 +391,29 @@ def build_reports(src: Path, out: Path, base_url: str | None = None, main_url: s
     # Index: newest first; same-day reports in reverse id order, as before.
     listed = sorted(assays, key=lambda a: a.id, reverse=True)
     listed.sort(key=lambda a: a.date, reverse=True)
+    # Each value is drawn with a bar: its size against the largest in its column.
+    largest = {key: max(float(a.facts[key] or 0) for a in assays) or 1.0 for key, *_ in COLUMNS}
+
+    def cell(a: Assay, key: str, unit: str) -> str:
+        value = a.facts[key]
+        if value is None:
+            return templates.render("index_cell_blank.html")
+        return templates.render("index_cell.html", value=value, unit=unit,
+                                bar=f"{100 * float(value) / largest[key]:.1f}")
+
     rows = "".join(
         templates.render("index_row.html", base_url=base_url, title=a.title, file_stem=a.file_stem,
                          revision=a.revision, date_iso=a.date.isoformat(),
                          date=f"{a.date:%b} {a.date.day}, {a.date.year}",  # Jun 11, 2025
-                         permalink=f"{base_url}/assay/{a.id}/")
+                         tested_as=a.tested_as, permalink=f"{base_url}/assay/{a.id}/",
+                         cells="".join(cell(a, key, unit) for key, _, _, unit in COLUMNS))
         for a in listed)
+    headings = "".join(templates.render("index_heading.html", heading=heading, detail=detail)
+                       for _, heading, detail, _ in COLUMNS)
     # "" at a host's root, "/repo/reports" when the site lives in a subdirectory.
     base_path = urllib.parse.urlsplit(base_url).path.rstrip("/")
-    index = templates.render("index.html", rows=rows, base_path=base_path)
+    index = templates.render("index.html", rows=rows, headings=headings, figures=str(len(COLUMNS)),
+                             base_path=base_path, base_url=base_url)
     page("index.html", None, index)
     page("assay/index.html", None, index)  # the old site served the index here too
 

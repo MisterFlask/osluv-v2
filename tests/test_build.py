@@ -25,6 +25,64 @@ ID_C = "33333333-3333-4333-8333-333333333333"
 GTAG = b"googletagmanager.com/gtag/js?id=G-TEST"
 
 
+def report(output="98.2", peak="9.5", above_240="0.4", distance="1.368", efficiency=None, tested_as=None):
+    """A report cut down to the parts the index reads figures from, marked up as the real ones are."""
+    cover = f'<h2 class="nomargin">{tested_as}</h2>' if tested_as else ""
+    electrical = ('<tr>\n<td><b>Electrical Efficiency</b> (W<sub>UV-C</sub>/W<sub>AC</sub>)</td>\n'
+                  f'<td style="text-align: right;">{efficiency}%</td>\n</tr>') if efficiency else ""
+    return f"""<html><head><title>r</title></head><body>
+<h3 class="nomargin textsc">REPORT OF TEST</h3>
+<h1 class="nomargin" style="margin-bottom: -0.1em;">Lamp</h1>
+{cover}
+<h3 class="nomargin textsc">PHOTO/RADIO/SPECTRO/GONIOMETRIC ASSAY</h3>
+<div><b>Quick Facts</b></div>
+<table><tbody>
+<tr>
+<td style="font-weight: bold;">Total UVC Optical Power</td>
+<td>{output}mW</td>
+</tr>
+<tr>
+<td style="font-weight: bold;">1m Peak Irradiance</td>
+<td>{peak}μW/cm²</td>
+</tr>
+</tbody></table>
+<table><tbody>
+<tr>
+<td style="font-weight: bold;">Power above 240nm</td>
+<td>0.4mW ({above_240}%)</td>
+</tr>
+</tbody></table>
+<h3>IES/ANSI Eye</h3>
+<table><tbody>
+<tr style="text-wrap:nowrap; ">
+<td>1m</td>
+<td>9.5µW/cm²</td>
+<td>0.195µW/cm²</td>
+<td>187.2%</td>
+<td>4.27h (256.4m)</td>
+</tr>
+<tr style="text-wrap:nowrap; font-weight: bold">
+<td>{distance}m</td>
+<td>5.074µW/cm²</td>
+<td>0.104µW/cm²</td>
+<td>100.0%</td>
+<td>Indefinite (=8h)</td>
+</tr>
+<tr style="text-wrap:nowrap; ">
+<td>2m</td>
+<td>2.375µW/cm²</td>
+<td>0.049µW/cm²</td>
+<td>46.8%</td>
+<td>Indefinite (>8h)</td>
+</tr>
+</tbody></table>
+<table><tbody>
+{electrical}
+</tbody></table>
+</body></html>
+"""
+
+
 class FixtureSite(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -34,7 +92,8 @@ class FixtureSite(unittest.TestCase):
         shutil.copytree(ROOT / "reports" / "templates", self.src / "templates")
         shutil.copytree(ROOT / "reports" / "pages", self.src / "pages")
         # Stand-ins for the files the page template refers to.
-        for name in ("main.css", "logo.svg", "logo.png", "favicon.png", "fonts/schibsted-grotesk-english.woff2"):
+        for name in ("main.css", "sort.js", "logo.svg", "logo.png", "favicon.png",
+                     "fonts/schibsted-grotesk-english.woff2"):
             (self.src / "static" / name).parent.mkdir(parents=True, exist_ok=True)
             (self.src / "static" / name).write_bytes(b"stand-in")
         (self.src / "assays").mkdir()
@@ -47,8 +106,15 @@ class FixtureSite(unittest.TestCase):
             {"id": ID_C, "title": "Lamp C", "date": "2025-01-02", "revision": 12},
         ]
         self.save()
-        for stem in ("lamp a--%s--R00" % ID_A, "lamp b & co--%s--R03" % ID_B, "lamp c--%s--R12" % ID_C):
-            (self.src / "assays" / f"{stem}.html").write_text("<html><head><title>r</title></head><body>report</body></html>")
+        self.reports = {
+            "lamp a--%s--R00" % ID_A: report(output="50.0", peak="2.0", above_240="1.6", distance="0.689",
+                                             efficiency="0.2", tested_as="(Bench supply; 12 V)"),
+            "lamp b & co--%s--R03" % ID_B: report(output="100.0", peak="19.5", above_240="0.4", distance="1.981"),
+            "lamp c--%s--R12" % ID_C: report(output="25.0", peak="1", above_240="6.2", distance="0.413",
+                                             efficiency="0.5", tested_as="(Diffuser fitted"),
+        }
+        for stem, text in self.reports.items():
+            (self.src / "assays" / f"{stem}.html").write_text(text, encoding="utf-8")
             (self.src / "assays" / f"{stem}.ies").write_text("IESNA")
             (self.src / "assays" / f"{stem}-spectrum.csv").write_text("nm,w\n")
 
@@ -88,6 +154,56 @@ class BuildsTheSite(FixtureSite):
         self.assertIn(">R12<", index)
         self.assertIn("Lamp B &amp; Co", index)
 
+    def row(self, title):
+        """The index's row for one lamp."""
+        rows = re.findall(r'<tr role="row">.*?</tr>', self.read("index.html"), re.S)
+        return next(row for row in rows if f'class="name">{title}</a>' in row)
+
+    def test_index_compares_the_figures_each_report_states(self):
+        self.build()
+        index = self.read("index.html")
+        headings = re.findall(r'<th role="columnheader" scope="col" class="num"><span class="label">(.*?)</span>', index)
+        self.assertEqual(headings, [heading for _, heading, _, _ in build.COLUMNS])
+        self.assertIn(f'style="--figures: {len(build.COLUMNS)}"', index)
+        # In the order of the columns, exactly as the report prints them.
+        self.assertEqual(re.findall(r'data-value="([^"]*)"', self.row("Lamp A")), ["50.0", "2.0", "1.6", "0.689", "0.2"])
+        self.assertEqual(re.findall(r'data-value="([^"]*)"', self.row("Lamp C")), ["25.0", "1", "6.2", "0.413", "0.5"])
+        self.assertIn('<span class="value">0.689<span class="unit"> m</span></span>', self.row("Lamp A"))
+        self.assertIn('<span class="value">1.6<span class="unit">%</span></span>', self.row("Lamp A"))
+
+    def test_bars_show_each_figure_against_the_largest_in_its_column(self):
+        self.build()
+        sizes = {title: re.findall(r"--size: ([\d.]+)%", self.row(title)) for title in ("Lamp A", "Lamp B &amp; Co", "Lamp C")}
+        self.assertEqual([sizes[title][0] for title in sizes], ["50.0", "100.0", "25.0"])  # 50, 100 and 25 mW
+        self.assertEqual(sizes["Lamp C"][2], "100.0")  # the most power above 240 nm
+        self.assertEqual(sizes["Lamp A"][4], "40.0")   # 0.2% against Lamp C's 0.5%
+
+    def test_a_figure_the_report_does_not_give_is_left_blank(self):
+        self.build()
+        row = self.row("Lamp B &amp; Co")  # no electrical measurements in this one
+        self.assertEqual(re.findall(r'data-value="([^"]*)"', row), ["100.0", "19.5", "0.4", "1.981"])
+        self.assertEqual(row.count('<span class="value blank">&mdash;</span>'), 1)
+        self.assertNotIn("blank", self.row("Lamp A"))
+
+    def test_index_says_how_each_lamp_was_set_up_for_the_test(self):
+        self.build()
+        self.assertIn('<span class="tested-as">Bench supply; 12 V</span>', self.row("Lamp A"))
+        self.assertIn('<span class="tested-as">Diffuser fitted</span>', self.row("Lamp C"))  # bracket never closed
+        self.assertIn('<span class="tested-as"></span>', self.row("Lamp B &amp; Co"))       # nothing on the cover
+
+    def test_every_row_has_a_cell_under_every_heading(self):
+        # sort.js sorts by a cell's place in its row.
+        self.build()
+        rows = re.findall(r'<tr role="row">.*?</tr>', self.read("index.html"), re.S)
+        self.assertEqual(len(rows), 1 + 3)
+        self.assertEqual({len(re.findall(r"<t[hd] ", row)) for row in rows}, {1 + len(build.COLUMNS) + 1})
+
+    def test_index_loads_the_sorting_script_from_this_site(self):
+        self.build("https://example.github.io/repo/reports")
+        self.assertIn('<script src="https:&#x2F;&#x2F;example.github.io&#x2F;repo&#x2F;reports/sort.js" defer></script>',
+                      self.read("index.html"))
+        self.assertTrue((self.out / "sort.js").is_file())
+
     def test_feed_and_sitemap(self):
         self.build()
         feed = self.read("atom.xml")
@@ -117,7 +233,7 @@ class BuildsTheSite(FixtureSite):
 
     def test_a_file_that_already_has_the_tag_is_left_alone(self):
         tagged = self.src / "assays" / f"lamp a--{ID_A}--R00.html"
-        tagged.write_bytes(b"<html><head>" + build.analytics_snippet("G-TEST") + b"</head></html>")
+        tagged.write_bytes(tagged.read_bytes().replace(b"<head>", b"<head>" + build.analytics_snippet("G-TEST")))
         self.build()
         self.assertEqual((self.out / "static" / "assay" / tagged.name).read_bytes(), tagged.read_bytes())
 
@@ -187,6 +303,14 @@ class RefusesBrokenInput(FixtureSite):
     def test_missing_report_file(self):
         (self.src / "assays" / f"lamp a--{ID_A}--R00.ies").unlink()
         self.assertBuildFails("Lamp A", f"lamp a--{ID_A}--R00.ies")
+
+    def test_report_without_a_figure_the_index_compares(self):
+        name = f"lamp a--{ID_A}--R00.html"
+        text = self.reports[name[:-5]]
+        (self.src / "assays" / name).write_text(text.replace("Total UVC Optical Power", "Total Optical Power"))
+        self.assertBuildFails(name, "UVC output", "FACTS")
+        (self.src / "assays" / name).write_text(text.replace("<td>100.0%</td>", "<td>99.9%</td>"))
+        self.assertBuildFails(name, "Fail-safe distance")
 
     def test_revision_bumped_without_new_files(self):
         self.assays[0]["revision"] = 1
@@ -322,6 +446,15 @@ class RealSite(unittest.TestCase):
             listed = json.loads((ROOT / "reports" / "assays.json").read_text())
             self.assertEqual(info["assays"], len(listed))
             self.assertEqual(info["unlisted"], [])
+            # Every published report states the figures the index compares,
+            # bar the optional ones.
+            rows = re.findall(r'<tr role="row">.*?</tr>', (Path(tmp) / "reports" / "index.html").read_text(), re.S)[1:]
+            self.assertEqual(len(rows), len(listed))
+            required = len(build.COLUMNS) - len(build.OPTIONAL_FACTS)
+            for row in rows:
+                figures = [float(value) for value in re.findall(r'data-value="([^"]*)"', row)]
+                self.assertGreaterEqual(len(figures), required, row)
+                self.assertTrue(all(figure > 0 for figure in figures), row)
 
     def test_main_site_references_only_files_it_ships(self):
         www = ROOT / "www"

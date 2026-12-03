@@ -51,6 +51,7 @@ ADDED = {
     "logo.png": "local copy of the logo, for the frozen pages in reports/legacy/",
     "logo.svg": "the logo the redesigned pages use",
     "favicon.png": "browser tab icon",
+    "sort.js": "lets a visitor sort the index's comparison of reports by any column",
     "fonts/schibsted-grotesk-english.woff2": "heading typeface of the redesigned pages",
     "fonts/NOTICE.txt": "the typeface's licence notice",
 }
