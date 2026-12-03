@@ -13,6 +13,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = importlib.util.spec_from_file_location("build", ROOT / "build.py")
@@ -25,11 +26,9 @@ ID_C = "33333333-3333-4333-8333-333333333333"
 GTAG = b"googletagmanager.com/gtag/js?id=G-TEST"
 
 
-def report(output="98.2", peak="9.5", above_240="0.4", distance="1.368", efficiency=None, tested_as=None):
+def report(output="98.2", peak="9.5", above_240="0.4", eye_power="108.0", eye_limit="110.0", tested_as=None):
     """A report cut down to the parts the index reads figures from, marked up as the real ones are."""
     cover = f'<h2 class="nomargin">{tested_as}</h2>' if tested_as else ""
-    electrical = ('<tr>\n<td><b>Electrical Efficiency</b> (W<sub>UV-C</sub>/W<sub>AC</sub>)</td>\n'
-                  f'<td style="text-align: right;">{efficiency}%</td>\n</tr>') if efficiency else ""
     return f"""<html><head><title>r</title></head><body>
 <h3 class="nomargin textsc">REPORT OF TEST</h3>
 <h1 class="nomargin" style="margin-bottom: -0.1em;">Lamp</h1>
@@ -38,46 +37,43 @@ def report(output="98.2", peak="9.5", above_240="0.4", distance="1.368", efficie
 <div><b>Quick Facts</b></div>
 <table><tbody>
 <tr>
+<td colspan=2 style="text-align: center; font-weight: bold;">Power &amp; Pattern</th>
+</tr>
+<tr>
 <td style="font-weight: bold;">Total UVC Optical Power</td>
 <td>{output}mW</td>
 </tr>
 <tr>
 <td style="font-weight: bold;">1m Peak Irradiance</td>
-<td>{peak}μW/cm²</td>
+<td>{peak}\u03bcW/cm\u00b2</td>
 </tr>
 </tbody></table>
 <table><tbody>
 <tr>
+<td colspan=2 style="text-align: center; font-weight: bold;">Safety</th>
+</tr>
+<tr>
 <td style="font-weight: bold;">Power above 240nm</td>
 <td>0.4mW ({above_240}%)</td>
+</tr>
+<tr>
+<td style="font-weight: bold;">Equivalent 222nm Eye S(\u03bb) Power</td>
+<td>{eye_power}mW</td>
+</tr>
+<tr>
+<td style="font-weight: bold;">\\(w_s / S(222\\mathrm{{nm}})\\) (ANSI/IES Eye Limit)</td>
+<td>{eye_limit}%</td>
 </tr>
 </tbody></table>
 <h3>IES/ANSI Eye</h3>
 <table><tbody>
-<tr style="text-wrap:nowrap; ">
-<td>1m</td>
-<td>9.5µW/cm²</td>
-<td>0.195µW/cm²</td>
-<td>187.2%</td>
-<td>4.27h (256.4m)</td>
-</tr>
 <tr style="text-wrap:nowrap; font-weight: bold">
-<td>{distance}m</td>
-<td>5.074µW/cm²</td>
-<td>0.104µW/cm²</td>
+<td>1.368m</td>
+<td>5.074\u00b5W/cm\u00b2</td>
+<td>0.104\u00b5W/cm\u00b2</td>
 <td>100.0%</td>
 <td>Indefinite (=8h)</td>
 </tr>
-<tr style="text-wrap:nowrap; ">
-<td>2m</td>
-<td>2.375µW/cm²</td>
-<td>0.049µW/cm²</td>
-<td>46.8%</td>
-<td>Indefinite (>8h)</td>
-</tr>
-</tbody></table>
-<table><tbody>
-{electrical}
 </tbody></table>
 </body></html>
 """
@@ -107,11 +103,12 @@ class FixtureSite(unittest.TestCase):
         ]
         self.save()
         self.reports = {
-            "lamp a--%s--R00" % ID_A: report(output="50.0", peak="2.0", above_240="1.6", distance="0.689",
-                                             efficiency="0.2", tested_as="(Bench supply; 12 V)"),
-            "lamp b & co--%s--R03" % ID_B: report(output="100.0", peak="19.5", above_240="0.4", distance="1.981"),
-            "lamp c--%s--R12" % ID_C: report(output="25.0", peak="1", above_240="6.2", distance="0.413",
-                                             efficiency="0.5", tested_as="(Diffuser fitted"),
+            "lamp a--%s--R00" % ID_A: report(output="50.0", peak="2.0", above_240="1.6", eye_power="68.6",
+                                             eye_limit="134.0", tested_as="(Bench supply; 12 V)"),
+            "lamp b & co--%s--R03" % ID_B: report(output="100.0", peak="19.5", above_240="0.4", eye_power="112.3",
+                                                  eye_limit="112.3"),
+            "lamp c--%s--R12" % ID_C: report(output="25.0", peak="1", above_240="6.2", eye_power="70.2",
+                                             eye_limit="280.6", tested_as="(Diffuser fitted"),
         }
         for stem, text in self.reports.items():
             (self.src / "assays" / f"{stem}.html").write_text(text, encoding="utf-8")
@@ -163,18 +160,23 @@ class BuildsTheSite(FixtureSite):
         self.build()
         index = self.read("index.html")
         headings = re.findall(r'<th role="columnheader" scope="col" class="num"><span class="label">(.*?)</span>', index)
-        self.assertEqual(headings, [heading for _, heading, _, _ in build.COLUMNS])
+        self.assertEqual(headings, [build.escape(heading) for _, heading, _, _ in build.COLUMNS])
         self.assertIn(f'style="--figures: {len(build.COLUMNS)}"', index)
         # In the order of the columns, exactly as the report prints them.
-        self.assertEqual(re.findall(r'data-value="([^"]*)"', self.row("Lamp A")), ["50.0", "2.0", "1.6", "0.689", "0.2"])
-        self.assertEqual(re.findall(r'data-value="([^"]*)"', self.row("Lamp C")), ["25.0", "1", "6.2", "0.413", "0.5"])
-        self.assertIn('<span class="value">0.689<span class="unit"> m</span></span>', self.row("Lamp A"))
+        self.assertEqual(re.findall(r'data-value="([^"]*)"', self.row("Lamp A")), ["50.0", "2.0", "1.6", "68.6", "134.0"])
+        self.assertEqual(re.findall(r'data-value="([^"]*)"', self.row("Lamp C")), ["25.0", "1", "6.2", "70.2", "280.6"])
+        self.assertIn('<span class="value">50.0<span class="unit"></span></span>', self.row("Lamp A"))
         self.assertIn('<span class="value">1.6<span class="unit">%</span></span>', self.row("Lamp A"))
+        self.assertNotIn("blank", index)
 
-    def test_a_figure_the_report_does_not_give_is_left_blank(self):
-        self.build()
-        row = self.row("Lamp B &amp; Co")  # no electrical measurements in this one
-        self.assertEqual(re.findall(r'data-value="([^"]*)"', row), ["100.0", "19.5", "0.4", "1.981"])
+    def test_a_figure_marked_optional_is_left_blank_where_a_report_lacks_it(self):
+        name = f"lamp b & co--{ID_B}--R03"
+        (self.src / "assays" / f"{name}.html").write_text(
+            self.reports[name].replace("Equivalent 222nm Eye", "Equivalent Eye"), encoding="utf-8")
+        with mock.patch.object(build, "OPTIONAL_FACTS", {"eye_power"}):
+            self.build()
+        row = self.row("Lamp B &amp; Co")
+        self.assertEqual(re.findall(r'data-value="([^"]*)"', row), ["100.0", "19.5", "0.4", "112.3"])
         self.assertEqual(row.count('<span class="value blank">&mdash;</span>'), 1)
         self.assertNotIn("blank", self.row("Lamp A"))
 
@@ -300,10 +302,10 @@ class RefusesBrokenInput(FixtureSite):
     def test_report_without_a_figure_the_index_compares(self):
         name = f"lamp a--{ID_A}--R00.html"
         text = self.reports[name[:-5]]
-        (self.src / "assays" / name).write_text(text.replace("Total UVC Optical Power", "Total Optical Power"))
-        self.assertBuildFails(name, "UVC output", "FACTS")
-        (self.src / "assays" / name).write_text(text.replace("<td>100.0%</td>", "<td>99.9%</td>"))
-        self.assertBuildFails(name, "Fail-safe distance")
+        (self.src / "assays" / name).write_text(text.replace("Total UVC Optical Power", "Total Optical Power"), encoding="utf-8")
+        self.assertBuildFails(name, "Total UVC optical power", "FACTS")
+        (self.src / "assays" / name).write_text(text.replace("(ANSI/IES Eye Limit)", "(Eye Limit)"), encoding="utf-8")
+        self.assertBuildFails(name, "ANSI/IES eye limit")
 
     def test_revision_bumped_without_new_files(self):
         self.assays[0]["revision"] = 1

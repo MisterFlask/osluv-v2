@@ -45,35 +45,34 @@ PAGE_TITLE = re.compile(r"\A<!--\s*title:\s*(.+?)\s*-->\n")
 LINK = re.compile(r"""\b(?:href|src)\s*=\s*"([^"]*)\"""")
 REPORT_SUFFIXES = (".html", ".ies", "-spectrum.csv")
 
-# The comparison on the index: one column per headline value of a report.
+# The comparison on the index: one column per figure in the "Quick Facts"
+# box on a report's first page, under the name the report gives it.
 # To add, drop or reorder a column, change this list; FACTS below says where
 # in a report each value is found.
-#   key, heading, the heading's second line, unit printed after the value
+#   key, heading, the heading's second line (HTML), unit printed after the value
 COLUMNS = [
-    ("output",     "UVC output",         "mW",                 ""),
-    ("peak",       "Peak at 1\u00a0m",   "\u00b5W/cm\u00b2",           ""),
-    ("above_240",  "Above 240\u00a0nm",  "share of output",    "%"),
-    ("distance",   "Fail-safe distance", "ANSI/IES eye limit", " m"),
-    ("efficiency", "Efficiency",         "UV-C out \u00f7 AC in",   "%"),
+    ("output",    "Total UVC optical power",               "mW",                   ""),
+    ("peak",      "1\u00a0m peak irradiance",                 "\u00b5W/cm\u00b2",             ""),
+    ("above_240", "Power above 240\u00a0nm",                "share of total",       "%"),
+    ("eye_power", "Equivalent 222\u00a0nm eye S(\u03bb) power", "mW",                   ""),
+    ("eye_limit", "ANSI/IES eye limit",                    "w<sub>s</sub> / S(222&nbsp;nm)", "%"),
 ]
 
 # Where each value sits in a report file: the text that opens the part of the
 # report to look in, how far to look, and the pattern whose group is the
 # number as the report prints it.
-#   output, peak, above_240   the "Quick Facts" box on the first page
-#   distance                  the row of the IES/ANSI Eye exposure table at
-#                             which the eight-hour limit is exactly met
-#   efficiency                the electrical table, in reports that have one
 _NUMBER = rb"(\d+(?:\.\d+)?)"
+_QUICK_FACTS = (b"<b>Quick Facts</b>", 4000)
 FACTS = {
-    "output":     (b"<b>Quick Facts</b>", 4000, rb"Total UVC Optical Power</td>\s*<td>" + _NUMBER + rb"mW<"),
-    "peak":       (b"<b>Quick Facts</b>", 4000, rb"1m Peak Irradiance</td>\s*<td>" + _NUMBER + rb"[^<\d]"),
-    "above_240":  (b"<b>Quick Facts</b>", 4000, rb"Power above 240nm</td>\s*<td>[^<(]*\(" + _NUMBER + rb"%\)"),
-    "distance":   (b"<h3>IES/ANSI Eye</h3>", 8000,
-                   rb"<td>" + _NUMBER + rb"m</td>\s*<td>[^<]*</td>\s*<td>[^<]*</td>\s*<td>100\.0%</td>"),
-    "efficiency": (b"<b>Electrical Efficiency</b>", 400, rb"</td>\s*<td[^>]*>\s*" + _NUMBER + rb"%"),
+    "output":    (*_QUICK_FACTS, rb"Total UVC Optical Power</td>\s*<td>" + _NUMBER + rb"mW<"),
+    "peak":      (*_QUICK_FACTS, rb"1m Peak Irradiance</td>\s*<td>" + _NUMBER + rb"[^<\d]"),
+    "above_240": (*_QUICK_FACTS, rb"Power above 240nm</td>\s*<td>[^<(]*\(" + _NUMBER + rb"%\)"),
+    "eye_power": (*_QUICK_FACTS, rb"Equivalent 222nm Eye S\([^)]*\) Power</td>\s*<td>" + _NUMBER + rb"mW<"),
+    "eye_limit": (*_QUICK_FACTS, rb"\(ANSI/IES Eye Limit\)</td>\s*<td>" + _NUMBER + rb"%<"),
 }
-OPTIONAL_FACTS = {"efficiency"}  # power draw was not measured for every lamp
+# Figures a report may go without, which then show as a dash. None at
+# present: every report has all of its Quick Facts.
+OPTIONAL_FACTS: set = set()
 # The line under the lamp's name on a report's cover: how the lamp was set up
 # for the test, when the report says.
 TESTED_AS = (b"REPORT OF TEST</h3>", 800, rb"</h1>\s*<h2[^>]*>([^<]*)</h2>")

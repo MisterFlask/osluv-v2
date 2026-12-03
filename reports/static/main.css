@@ -304,6 +304,11 @@ hr {
   color: var(--faint);
 }
 
+.reports thead sub {
+  font-size: 0.75em;
+  line-height: 0;
+}
+
 /* sort.js turns each heading into a button. An arrow after its name shows
    the order when its column is the one sorted by, and hints on hover. */
 

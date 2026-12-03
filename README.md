@@ -87,21 +87,21 @@ The build refuses to finish if a listed report is missing a file, and names the 
 
 ### The comparison on the index
 
-The index shows the reports side by side: one row per lamp, one column per headline figure. A visitor can sort by any column.
+The index shows the reports side by side: one row per lamp, and one column for each figure in the "Quick Facts" box on a report's first page, under the name the report gives it. A visitor can sort by any column.
 
 The figures are not typed in anywhere. The build reads them out of each report's `.html` file, so the index cannot disagree with the report it links to:
 
-| Column | Where in the report |
+| Column | In the Quick Facts box |
 | --- | --- |
-| UVC output | "Total UVC Optical Power" in the Quick Facts box |
-| Peak at 1 m | "1m Peak Irradiance" in the Quick Facts box |
-| Above 240 nm | the percentage beside "Power above 240nm" in the Quick Facts box |
-| Fail-safe distance | the distance on the 100.0% row of the IES/ANSI Eye table |
-| Efficiency | "Electrical Efficiency" in the electrical measurements, where the report has them |
+| Total UVC optical power | "Total UVC Optical Power" |
+| 1 m peak irradiance | "1m Peak Irradiance" |
+| Power above 240 nm | the percentage beside "Power above 240nm" |
+| Equivalent 222 nm eye S(λ) power | "Equivalent 222nm Eye S(λ) Power" |
+| ANSI/IES eye limit | "w_s / S(222nm) (ANSI/IES Eye Limit)" |
 
 The line under a lamp's name saying how it was set up for the test is the bracketed line on the report's cover.
 
-If a report does not contain one of these figures the build stops and names the report and the figure, rather than publish a gap nobody chose. Efficiency is the exception: not every lamp had its power draw measured, and those show a dash. The columns are the `COLUMNS` list near the top of `build.py`, and `FACTS` beneath it says where each figure is looked for; adding, removing or reordering a column is a change to those two and nothing else. A figure that some reports will never have goes in `OPTIONAL_FACTS`.
+If a report does not contain one of these figures the build stops and names the report and the figure, rather than publish a gap nobody chose. The columns are the `COLUMNS` list near the top of `build.py`, and `FACTS` beneath it says where each figure is looked for; adding, removing or reordering a column is a change to those two and nothing else. A figure that some reports will never have goes in `OPTIONAL_FACTS`, and shows as a dash where it is missing.
 
 ## Layout of `reports/`
 
