@@ -455,7 +455,12 @@ class RealSite(unittest.TestCase):
         www = ROOT / "www"
         html = (www / "index.html").read_text(encoding="utf-8")
         css = (www / "styles.css").read_text(encoding="utf-8")
-        local = [ref for ref in re.findall(r'(?:href|src)="([^"]+)"', html) if not re.match(r"[a-z]+:", ref)]
+        refs = re.findall(r'(?:href|src)="([^"]+)"', html)
+        # Links within the page must land on an element that exists.
+        ids = set(re.findall(r'\sid="([^"]+)"', html))
+        for anchor in (ref[1:] for ref in refs if ref.startswith("#")):
+            self.assertIn(anchor, ids)
+        local = [ref for ref in refs if not re.match(r"[a-z]+:|#", ref)]
         local += re.findall(r'url\("([^"]+)"\)', css)
         self.assertGreaterEqual(len(local), 9)
         for ref in local:

@@ -162,24 +162,165 @@ svg {
   line-height: calc(2 / 1.5);
 }
 
-/* Masthead: logo, then the one-line description */
+/* Top bar: logo, then links to the tools and the sections below */
 
-.masthead {
+.topbar {
   display: flex;
-  flex-direction: column;
-  gap: 2rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-block: 2rem 0;
 }
 
-.masthead-logo img {
-  width: 12rem;
-  height: 4.5rem;
+.topbar-logo img {
+  width: 10rem;
+  height: auto;
 }
 
-.masthead-tagline {
+.topbar-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+}
+
+.topbar-nav a {
+  color: var(--ink-strong);
+  transition: color var(--ease);
+}
+
+/* Hero: what Osluv is, where the work is now, and the two tools */
+
+.hero {
+  padding-block: 4rem;
+}
+
+.hero-tagline {
+  max-width: 24em;
   font-family: var(--font-display);
   font-size: 32px;
-  line-height: 1.25;
+  line-height: 1.2;
   overflow-wrap: break-word;
+}
+
+.hero-lede {
+  max-width: 40em;
+  margin-top: 1.5rem;
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.tools {
+  margin-top: 3rem;
+}
+
+.tool {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 2rem;
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.75);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: border-color var(--ease), box-shadow var(--ease);
+}
+
+.tool-kicker,
+.step-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.tool h3 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1.2;
+  color: var(--ink-strong);
+}
+
+.tool p {
+  flex-grow: 1;
+  line-height: 1.625;
+  color: var(--muted);
+}
+
+.tool-cta {
+  margin-top: 0.5rem;
+  font-weight: 600;
+  color: var(--link);
+}
+
+/* Far-UVC: the four steps, build to plan */
+
+.chain {
+  list-style: none;
+}
+
+.step {
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--ink-strong);
+}
+
+.step-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  color: var(--ink-strong);
+}
+
+.step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--ink-strong);
+  color: #fff;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+}
+
+.step h3 {
+  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
+  line-height: calc(1.75 / 1.125);
+}
+
+.step h3 a {
+  color: var(--link);
+  transition: color var(--ease);
+}
+
+.step p {
+  font-size: 0.875rem;
+  line-height: 1.625;
+  color: var(--muted);
+}
+
+.step p + h3 {
+  margin-top: 1.25rem;
+}
+
+.chain-note {
+  max-width: 48em;
+  margin-top: 2.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.625;
+  color: var(--muted);
+}
+
+.chain-note strong {
+  font-weight: 600;
+  color: var(--ink-strong);
 }
 
 /* Card grids */
@@ -282,7 +423,17 @@ svg {
 /* Hover colours, only where the device can hover */
 
 @media (hover: hover) {
-  .card a:hover {
+  .topbar-nav a:hover {
+    color: var(--link);
+  }
+
+  .tool:hover {
+    border-color: oklch(80% 0.08 262);
+    box-shadow: 0 8px 30px -12px oklch(54.6% 0.245 262.881 / 0.35);
+  }
+
+  .card a:hover,
+  .step h3 a:hover {
     color: var(--link-hover);
   }
 
@@ -294,6 +445,11 @@ svg {
 /* Tablet: 768px and up */
 
 @media (min-width: 48rem) {
+  .grid-2,
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .grid-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -311,19 +467,16 @@ svg {
     line-height: 1.2;
   }
 
-  .masthead {
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: space-between;
+  .hero {
+    padding-block: 5rem 4rem;
   }
 
-  .masthead-logo {
-    width: 33.3333%;
+  .hero-tagline {
+    font-size: 44px;
   }
 
-  .masthead-tagline {
-    width: 66.6667%;
-    font-size: 36px;
+  .grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .grid-2-3 {

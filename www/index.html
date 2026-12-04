@@ -55,77 +55,89 @@
       </svg>
     </div>
 
-    <header class="section masthead">
-      <h1 class="masthead-logo"><img src="img/osluv-logo.svg" alt="The OSLUV Project" width="168" height="63"></h1>
-      <h2 class="masthead-tagline">Osluv is a nonprofit that expands access to clean indoor air and the technologies that enable it.</h2>
+    <header class="section topbar">
+      <h1 class="topbar-logo"><a href="#top"><img src="img/osluv-logo.svg" alt="The OSLUV Project" width="168" height="63"></a></h1>
+      <nav class="topbar-nav" aria-label="Main">
+        <a href="https://reports.osluv.org/">Reports</a>
+        <a href="https://illuminate.osluv.org/">Illuminate</a>
+        <a href="#far-uvc">Our work</a>
+        <a href="#team">Team</a>
+      </nav>
     </header>
 
-    <main>
-      <section class="section">
-        <h2 class="section-title">Our focus areas</h2>
-        <div class="grid grid-3">
-          <div class="card">
-            <h3>Far-UVC Technology</h3>
-            <p>Developing and deploying safe far-UVC light systems that can continuously disinfect occupied spaces, providing a powerful tool against airborne pathogens.</p>
-          </div>
-          <div class="card">
-            <h3>Open Source Hardware</h3>
-            <p>Making clean air accessible by developing and maintaining open-source designs for air quality monitoring and pathogen suppression devices.</p>
-          </div>
-          <div class="card">
-            <h3>Advanced Measurement</h3>
-            <p>We develop improved sensors, monitors, and testing devices that provide detailed insights into air quality, mitigation tools, and human health.</p>
-          </div>
+    <main id="top">
+      <section class="section hero">
+        <h2 class="hero-tagline">Osluv is a nonprofit that expands access to clean indoor air and the technologies that enable it.</h2>
+        <p class="hero-lede">Right now, most of our work is on far-UVC: light that can continuously disinfect the air in occupied rooms. We test far-UVC lamps, publish the results, and build free tools for putting them to use.</p>
+
+        <div class="grid grid-2 tools">
+          <a class="tool" href="https://reports.osluv.org/">
+            <span class="tool-kicker">Test data</span>
+            <h3>Benchmarking for far-UVC devices</h3>
+            <p>Photometric, radiometric, and goniometric test reports on UV-C lamps, published with their IES files and spectral data.</p>
+            <span class="tool-cta">Browse the reports <span aria-hidden="true">→</span></span>
+          </a>
+          <a class="tool" href="https://illuminate.osluv.org/">
+            <span class="tool-kicker">Planning tool</span>
+            <h3>Illuminate</h3>
+            <p>Free and open source simulation tool for germicidal UV applications. Plan where to place far-UVC lamps in a room; every lamp in the reports can be previewed in it.</p>
+            <span class="tool-cta">Open Illuminate <span aria-hidden="true">→</span></span>
+          </a>
         </div>
       </section>
 
-      <section class="section">
-        <h2 class="section-title">Our Projects</h2>
-        <div class="grid grid-2-3">
-          <div class="card">
+      <section class="section" id="far-uvc">
+        <h2 class="section-title">How our far-UVC work fits together</h2>
+        <ol class="grid grid-4 chain">
+          <li class="step">
+            <span class="step-label"><span class="step-num">1</span> Build</span>
             <h3><a href="https://github.com/OSLUV/OpenLuminaire-Hardware" target="_blank" rel="noopener noreferrer">Open Luminaire</a></h3>
-            <p>The first and only fully open-source far-UVC lamp design. Engineered for affordability, easy operation, high effectiveness, and best-in-class durability.</p>
-          </div>
-          <div class="card">
+            <p>The first and only fully open-source far-UVC lamp design, engineered for affordability, easy operation, high effectiveness, and durability.</p>
             <h3><a href="https://github.com/OSLUV/OpenExcimer-Hardware" target="_blank" rel="noopener noreferrer">OpenExcimer</a></h3>
             <p>Open-source designs for the excimer lamp driver that sits at the heart of every far-UVC device.</p>
-          </div>
+          </li>
+          <li class="step">
+            <span class="step-label"><span class="step-num">2</span> Measure</span>
+            <h3><a href="https://github.com/OSLUV/OpenGoniometer-Hardware" target="_blank" rel="noopener noreferrer">OpenGoniometer</a></h3>
+            <p>Precision measurement tools for characterizing far-UVC light distribution patterns, ensuring optimal and safe deployment.</p>
+          </li>
+          <li class="step">
+            <span class="step-label"><span class="step-num">3</span> Publish</span>
+            <h3><a href="https://reports.osluv.org/">Benchmark reports</a></h3>
+            <p>What we measure is published as test reports, with IES files and spectral data anyone can download.</p>
+          </li>
+          <li class="step">
+            <span class="step-label"><span class="step-num">4</span> Plan</span>
+            <h3><a href="https://illuminate.osluv.org/">Illuminate</a></h3>
+            <p>The measured lamps feed into Illuminate, so a room can be planned around how a real lamp performs.</p>
+          </li>
+        </ol>
+        <p class="chain-note"><strong>Far-UVC research support.</strong> Alongside this, we fund and coordinate research into far-UVC safety and efficacy, building the scientific foundation for widespread adoption.</p>
+      </section>
+
+      <section class="section" id="other-work">
+        <h2 class="section-title">Other clean air and public health work</h2>
+        <div class="grid grid-4">
           <div class="card">
             <h3><a href="https://www.ucritter.com/" target="_blank" rel="noopener noreferrer">μCritAir</a></h3>
-            <p>A portable air quality monitor-meets-virtual pet, capable of measuring CO₂, NOᵪ, volatile organics, particulate matter, and ventilation. μCritAir (pronounced micro critter) makes it fun to get sense vital air quality metrics.</p>
-          </div>
-          <div class="card">
-            <h3><a href="https://illuminate.osluv.org/" target="_blank" rel="noopener noreferrer">Illuminate</a></h3>
-            <p>Free and open source simulation tool for germicidal UV applications. Illuminate helps plan the placement of far-UVC devices.</p>
-          </div>
-          <div class="card">
-            <h3><a href="https://github.com/OSLUV/OpenGoniometer-Hardware" target="_blank" rel="noopener noreferrer">OpenGoniometer</a></h3>
-            <p>Precision measurement tools for characterizing far-UVC light distribution patterns, ensuring optimal and safe deployment of air disinfection systems.</p>
-          </div>
-          <div class="card">
-            <h3><a href="https://reports.osluv.org/">Benchmarking for Far-UVC devices</a></h3>
-            <p>Photometric, radiometric, and goniometric test reports on UV-C lamps, published with their IES files and spectral data.</p>
+            <p>A portable air quality monitor-meets-virtual pet, capable of measuring CO₂, NOᵪ, volatile organics, particulate matter, and ventilation. μCritAir (pronounced micro critter) makes it fun to keep track of vital air quality metrics.</p>
           </div>
           <div class="card">
             <h3><a href="https://hamlinemidway.org/projects/neighbors-for-clean-air/" target="_blank" rel="noopener noreferrer">Neighbors for Clean Air</a></h3>
             <p>Monitoring heavy metals in Saint Paul, Minnesota, in partnership with Minnesota Pollution Control Agency, MN State University Mankato, the Hamline Midway Coalition, the Frogtown Neighborhood Association, and JustAir.</p>
           </div>
           <div class="card">
+            <h3><a href="https://webtv.un.org/en/asset/k1v/k1vv2t3bma" target="_blank" rel="noopener noreferrer">Clean Air in Montenegrin Schools</a></h3>
+            <p>Pilot program working with schools in Montenegro to implement a comprehensive suite of clean air solutions, including air quality monitoring and air cleaning technologies.</p>
+          </div>
+          <div class="card">
             <h3>PCR Pool</h3>
             <p>We own and operate a large lending library of Cepheid GeneXpert PCR machines that test for common infectious diseases in humans.</p>
-          </div>
-          <div class="card">
-            <h3><a href="https://webtv.un.org/en/asset/k1v/k1vv2t3bma" target="_blank" rel="noopener noreferrer">Clean Air in Montenegrin Schools</a></h3>
-            <p>Pilot program working with schools in Montenegro to implement comprehensive suite of clean air solutions, including air quality monitoring and air cleaning technologies.</p>
-          </div>
-          <div class="card">
-            <h3>Far-UVC Research Support</h3>
-            <p>Funding and coordinating research into far-UVC safety and efficacy, building the scientific foundation for widespread adoption of this technology.</p>
           </div>
         </div>
       </section>
 
-      <section class="section">
+      <section class="section" id="team">
         <h2 class="section-title">Team</h2>
         <div class="grid grid-2-3">
           <div class="person">
