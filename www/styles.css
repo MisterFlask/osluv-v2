@@ -162,6 +162,16 @@ svg {
   line-height: calc(2 / 1.5);
 }
 
+/* A sentence under a section title, for work that is not a card of its own */
+
+.section-intro {
+  max-width: 44em;
+  margin: -2rem 0 3rem;
+  font-size: 1rem;
+  line-height: 1.625;
+  color: var(--muted);
+}
+
 /* Top bar: logo, then links to the tools and the sections below */
 
 .topbar {
@@ -247,30 +257,45 @@ svg {
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 2rem;
+  gap: 3rem 2rem;
+}
+
+/* Every card has the same shape: a dark title, a description, and, where
+   there is somewhere to go, a link line at the bottom. A card with nothing
+   to link to just ends after its description. */
+
+.card {
+  display: flex;
+  flex-direction: column;
 }
 
 .card h3,
 .person h3 {
-  font-size: 1.125rem;
-  line-height: calc(1.75 / 1.125);
+  font-size: 1.25rem;
+  line-height: 1.4;
+  color: var(--ink-strong);
 }
 
 .card h3 {
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-display);
 }
 
 .card p,
 .person p {
-  font-size: 0.875rem;
+  font-size: 1rem;
   color: var(--muted);
 }
 
 .card p {
+  flex-grow: 1;
   line-height: 1.625;
 }
 
-.card a {
+.card-cta {
+  align-self: flex-start;
+  margin-top: 1rem;
+  font-weight: 600;
   color: var(--link);
   transition: color var(--ease);
 }
@@ -281,7 +306,7 @@ svg {
 }
 
 .person p {
-  line-height: calc(1.25 / 0.875);
+  line-height: 1.43;
 }
 
 /* Footer */
@@ -305,8 +330,8 @@ svg {
 
 .footer p,
 .footer a {
-  font-size: 0.875rem;
-  line-height: calc(1.25 / 0.875);
+  font-size: 1rem;
+  line-height: 1.43;
   color: var(--muted);
 }
 
@@ -318,7 +343,8 @@ svg {
   display: flex;
 }
 
-.footer-links a {
+.footer-links a,
+.footer-email a {
   transition: color var(--ease);
 }
 
@@ -333,8 +359,8 @@ svg {
 }
 
 .footer-legal p {
-  font-size: 0.75rem;
-  line-height: calc(1 / 0.75);
+  font-size: 0.875rem;
+  line-height: 1.43;
   color: var(--faint);
   text-align: center;
 }
@@ -351,11 +377,12 @@ svg {
     box-shadow: 0 8px 30px -12px oklch(54.6% 0.245 262.881 / 0.35);
   }
 
-  .card a:hover {
+  .card-cta:hover {
     color: var(--link-hover);
   }
 
-  .footer-links a:hover {
+  .footer-links a:hover,
+  .footer-email a:hover {
     color: var(--ink-strong);
   }
 }
