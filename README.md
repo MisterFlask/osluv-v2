@@ -4,7 +4,7 @@ Source for the two OSLUV websites:
 
 | Site | Source | What it is |
 | --- | --- | --- |
-| `www.osluv.org` | [`www/`](www/) | One static page. Plain HTML and CSS, no JavaScript. The build copies it as it is, apart from adding a fingerprint to the stylesheet's address so browsers never pair a new page with a cached old stylesheet. |
+| `www.osluv.org` | [`www/`](www/) | Two static pages: the home page and `schools/`, a list of schools that use far-UVC, each linked to its source. Plain HTML and CSS, no JavaScript. The build copies them as they are, apart from adding a fingerprint to the stylesheet's address so browsers never pair a new page with a cached old stylesheet. |
 | `reports.osluv.org` | [`reports/`](reports/) | Lamp assay reports. Pages are generated from a list of reports and a few templates. |
 
 `illuminate.osluv.org` is a separate application with its own repository and is not part of this one.

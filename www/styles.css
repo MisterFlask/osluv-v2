@@ -355,12 +355,26 @@ svg {
   color: var(--muted);
 }
 
+/* Shown while the list is a prototype whose sources are not yet checked */
+
+.draft-notice {
+  max-width: 40em;
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid oklch(75% 0.15 70);
+  border-radius: 0.25rem;
+  background: oklch(97% 0.03 85);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: oklch(35% 0.06 60);
+}
+
 /* Three headline counts under the lede */
 
 .tally {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem 3rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 2rem;
   margin-top: 2.5rem;
   padding-top: 2rem;
   border-top: 1px solid var(--rule);
@@ -400,6 +414,10 @@ svg {
 
 .jump a span {
   color: var(--faint);
+}
+
+.where {
+  padding-bottom: 0;
 }
 
 .region + .region {
@@ -615,6 +633,12 @@ svg {
 
   .grid-2-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tally {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 3rem;
   }
 }
 
