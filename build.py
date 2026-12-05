@@ -492,10 +492,12 @@ def build_www(src: Path, out: Path) -> int:
     css = src / "styles.css"
     if css.is_file():
         version = fingerprint(css)
+        # Pages in subfolders (schools/index.html) reach it as ../styles.css.
+        link = re.compile(r'href="((?:\.\./)*styles\.css)"')
         for path in sorted(out.rglob("*.html")):
             text = path.read_text(encoding="utf-8")
-            if 'href="styles.css"' in text:
-                text = text.replace('href="styles.css"', f'href="styles.css?v={version}"')
+            if link.search(text):
+                text = link.sub(lambda m: f'href="{m.group(1)}?v={version}"', text)
                 path.write_bytes(text.encode("utf-8"))
     return sum(1 for p in out.rglob("*") if p.is_file())
 
