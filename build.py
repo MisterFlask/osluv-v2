@@ -52,13 +52,31 @@ REPORT_SUFFIXES = (".html", ".ies", "-spectrum.csv")
 # box on a report's first page, under the name the report gives it.
 # To add, drop or reorder a column, change this list; FACTS below says where
 # in a report each value is found.
-#   key, heading, the heading's second line (HTML), unit printed after the value
+#   key, heading, the heading's second line (HTML), unit printed after the value,
+#   and what the figure means, shown when a visitor points at the heading.
+# The explanations follow the reports' own definitions. Note that "Total UVC
+# optical power" is the report's Total UV row (200-400 nm), not its UVC row,
+# and "Power above 240 nm" has no upper bound.
 COLUMNS = [
-    ("output",    "Total UVC optical power",               "mW",                   ""),
-    ("peak",      "1\u00a0m peak irradiance",                 "\u00b5W/cm\u00b2",             ""),
-    ("above_240", "Power above 240\u00a0nm",                "share of total",       "%"),
-    ("eye_power", "Equivalent 222\u00a0nm eye S(\u03bb) power", "mW",                   ""),
-    ("eye_limit", "ANSI/IES eye limit",                    "w<sub>s</sub> / S(222&nbsp;nm)", "%"),
+    ("output",    "Total UVC optical power",               "mW",                   "",
+     "All the ultraviolet light the lamp gives off, from 200 to 400\u00a0nm, "
+     "measured once it has warmed up and its output has stabilized."),
+    ("peak",      "1\u00a0m peak irradiance",                 "\u00b5W/cm\u00b2",             "",
+     "How intense the light is 1\u00a0metre from the lamp, in the direction "
+     "where it is brightest."),
+    ("above_240", "Power above 240\u00a0nm",                "share of total",       "%",
+     "The share of the lamp\u2019s output at wavelengths above 240\u00a0nm. Most "
+     "of it is 240\u2013300\u00a0nm light, which counts far more toward the ANSI/IES "
+     "exposure limits than far-UVC light does, so lower is better."),
+    ("eye_power", "Equivalent 222\u00a0nm eye S(\u03bb) power", "mW",                   "",
+     "The lamp\u2019s power, adjusted for its spectrum: how powerful a lamp of "
+     "pure 222\u00a0nm light would be if it used up the ANSI/IES eye exposure "
+     "limit at the same rate."),
+    ("eye_limit", "ANSI/IES eye limit",                    "w<sub>s</sub> / S(222&nbsp;nm)", "%",
+     "How quickly the lamp\u2019s light uses up the ANSI/IES eye exposure limit, "
+     "compared with pure 222\u00a0nm light of the same intensity. 100% matches "
+     "pure 222\u00a0nm and lower is better; light below 222\u00a0nm can bring it "
+     "under 100%."),
 ]
 
 # Where each value sits in a report file: the text that opens the part of the
@@ -404,10 +422,10 @@ def build_reports(src: Path, out: Path, base_url: str | None = None, main_url: s
                          revision=a.revision, date_iso=a.date.isoformat(),
                          date=f"{a.date:%b} {a.date.day}, {a.date.year}",  # Jun 11, 2025
                          tested_as=a.tested_as, permalink=f"{base_url}/assay/{a.id}/",
-                         cells="".join(cell(a, key, unit) for key, _, _, unit in COLUMNS))
+                         cells="".join(cell(a, key, unit) for key, _, _, unit, _ in COLUMNS))
         for a in listed)
-    headings = "".join(templates.render("index_heading.html", heading=heading, detail=detail)
-                       for _, heading, detail, _ in COLUMNS)
+    headings = "".join(templates.render("index_heading.html", key=key, heading=heading, detail=detail, tip=tip)
+                       for key, heading, detail, _, tip in COLUMNS)
     # "" at a host's root, "/repo/reports" when the site lives in a subdirectory.
     base_path = urllib.parse.urlsplit(base_url).path.rstrip("/")
     index = templates.render("index.html", rows=rows, headings=headings, figures=str(len(COLUMNS)),

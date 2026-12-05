@@ -50,8 +50,17 @@
     var startsAscending = column === 0;
     var button = document.createElement("button");
     button.type = "button";
+    // The heading's explanation stays beside the button rather than in it,
+    // so it is not read out as part of the button's name; the button points
+    // at it instead.
+    var tip = heading.querySelector(".tip");
     while (heading.firstChild) button.appendChild(heading.firstChild);
     heading.appendChild(button);
+    if (tip) {
+      heading.appendChild(tip);
+      button.setAttribute("aria-describedby", tip.id);
+      heading.removeAttribute("aria-describedby");
+    }
 
     button.addEventListener("click", function () {
       if (sortedBy !== column) {

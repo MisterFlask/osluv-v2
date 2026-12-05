@@ -159,8 +159,8 @@ class BuildsTheSite(FixtureSite):
     def test_index_compares_the_figures_each_report_states(self):
         self.build()
         index = self.read("index.html")
-        headings = re.findall(r'<th role="columnheader" scope="col" class="num"><span class="label">(.*?)</span>', index)
-        self.assertEqual(headings, [build.escape(heading) for _, heading, _, _ in build.COLUMNS])
+        headings = re.findall(r'<th role="columnheader" scope="col" class="num" aria-describedby="[^"]*"><span class="label">(.*?)</span>', index)
+        self.assertEqual(headings, [build.escape(heading) for _, heading, *_ in build.COLUMNS])
         self.assertIn(f'style="--figures: {len(build.COLUMNS)}"', index)
         # In the order of the columns, exactly as the report prints them.
         self.assertEqual(re.findall(r'data-value="([^"]*)"', self.row("Lamp A")), ["50.0", "2.0", "1.6", "68.6", "134.0"])
@@ -185,6 +185,16 @@ class BuildsTheSite(FixtureSite):
         self.assertIn('<span class="tested-as">Bench supply; 12 V</span>', self.row("Lamp A"))
         self.assertIn('<span class="tested-as">Diffuser fitted</span>', self.row("Lamp C"))  # bracket never closed
         self.assertIn('<span class="tested-as"></span>', self.row("Lamp B &amp; Co"))       # nothing on the cover
+
+    def test_each_figure_heading_explains_its_figure(self):
+        self.build()
+        index = self.read("index.html")
+        for key, _, _, _, tip in build.COLUMNS:
+            self.assertTrue(tip.strip(), key)
+            heading = re.search(r'<th role="columnheader" scope="col" class="num" aria-describedby="tip-%s">.*?</th>' % key,
+                                index, re.S)
+            self.assertIsNotNone(heading, key)
+            self.assertIn(f'<span class="tip" role="tooltip" id="tip-{key}">{build.escape(tip)}</span>', heading.group(0))
 
     def test_every_row_has_a_cell_under_every_heading(self):
         # sort.js sorts by a cell's place in its row.

@@ -1,1 +1,1 @@
-				<th role="columnheader" scope="col" class="num"><span class="label">{{ heading }}</span> <small>{{ detail | safe }}</small></th>
+				<th role="columnheader" scope="col" class="num" aria-describedby="tip-{{ key }}"><span class="label">{{ heading }}</span> <small>{{ detail | safe }}</small><span class="tip" role="tooltip" id="tip-{{ key }}">{{ tip }}</span></th>

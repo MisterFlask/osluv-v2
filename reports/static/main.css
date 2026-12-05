@@ -345,6 +345,52 @@ hr {
   content: "\2191";
 }
 
+/* What each figure means, shown below its heading while it is pointed at
+   or focused. The names are underlined with dots to say there is more.
+   The last two figures' explanations open leftwards, so they stay inside
+   the box. */
+
+.reports thead .num {
+  position: relative;
+}
+
+.reports thead .num .label {
+  text-decoration: underline dotted var(--faint);
+  text-underline-offset: 0.2em;
+}
+
+.reports .tip {
+  position: absolute;
+  top: calc(100% + 0.625rem);
+  left: 0;
+  z-index: 5;
+  width: 16rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--ink-strong);
+  box-shadow: 0 8px 24px -8px oklch(21% 0.034 264.665 / 0.4);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #fff;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--ease), visibility var(--ease);
+}
+
+.reports thead .num:nth-last-child(-n+3) .tip {
+  right: 0;
+  left: auto;
+}
+
+.reports thead .num:hover .tip,
+.reports thead .num:focus-within .tip {
+  opacity: 1;
+  visibility: visible;
+}
+
 /* A lamp: its name, when its report was published and at which revision,
    and how it was set up for the test */
 
