@@ -483,24 +483,43 @@ class RealSite(unittest.TestCase):
 
     def test_main_site_references_only_files_it_ships(self):
         www = ROOT / "www"
-        html = (www / "index.html").read_text(encoding="utf-8")
         css = (www / "styles.css").read_text(encoding="utf-8")
-        refs = re.findall(r'(?:href|src)="([^"]+)"', html)
-        # Links within the page must land on an element that exists.
-        ids = set(re.findall(r'\sid="([^"]+)"', html))
-        for anchor in (ref[1:] for ref in refs if ref.startswith("#")):
-            self.assertIn(anchor, ids)
-        local = [ref for ref in refs if not re.match(r"[a-z]+:|#", ref)]
-        local += re.findall(r'url\("([^"]+)"\)', css)
-        self.assertGreaterEqual(len(local), 9)
+        local = re.findall(r'url\("([^"]+)"\)', css)
         for ref in local:
             self.assertTrue((www / ref).is_file(), ref)
-        # Nothing is loaded from another site: links out are plain <a> elements.
-        # (rel="canonical" names the page's own address; it loads nothing.)
-        loading = re.sub(r'<link rel="canonical"[^>]*>', "", html)
-        external = re.findall(r'<(?:link|script|img|iframe)\b[^>]*(?:href|src)="(https?:[^"]+)"', loading)
-        self.assertEqual(external, [])
         self.assertNotIn("http", css.replace("https://openfontlicense.org", ""))
+        # 404.html is left out: it is served for addresses in any folder, so
+        # it links home by "/" rather than by a path relative to itself.
+        pages = [p for p in sorted(www.rglob("*.html")) if p.name != "404.html"]
+        self.assertIn(www / "schools" / "index.html", pages)
+        for page in pages:
+            with self.subTest(page=page.relative_to(www).as_posix()):
+                html = page.read_text(encoding="utf-8")
+                refs = re.findall(r'(?:href|src)="([^"]+)"', html)
+                # Links within the page must land on an element that exists.
+                ids = set(re.findall(r'\sid="([^"]+)"', html))
+                for anchor in (ref[1:] for ref in refs if ref.startswith("#")):
+                    self.assertIn(anchor, ids)
+                # Links to other pages of this site: a folder means its index.html.
+                local = [ref.split("#")[0] for ref in refs if not re.match(r"[a-z]+:|#", ref)]
+                self.assertGreaterEqual(len(local), 4)
+                for ref in local:
+                    target = (page.parent / ref).resolve()
+                    if ref.endswith("/") or ref in ("", ".", ".."):
+                        target = target / "index.html"
+                    self.assertTrue(target.is_file(), ref)
+                    self.assertTrue(target.is_relative_to(www.resolve()), ref)
+                # Nothing is loaded from another site: links out are plain <a> elements.
+                # (rel="canonical" names the page's own address; it loads nothing.)
+                loading = re.sub(r'<link rel="canonical"[^>]*>', "", html)
+                external = re.findall(r'<(?:link|script|img|iframe)\b[^>]*(?:href|src)="(https?:[^"]+)"', loading)
+                self.assertEqual(external, [])
+                self.assertNotIn("<script", html)
+
+    def test_main_page_and_schools_page_link_to_each_other(self):
+        www = ROOT / "www"
+        self.assertIn('href="schools/"', (www / "index.html").read_text(encoding="utf-8"))
+        self.assertIn('href="../"', (www / "schools" / "index.html").read_text(encoding="utf-8"))
 
     def test_main_site_links_to_the_reports_site(self):
         # By the address in reports/site.json, which is what --pages looks for
@@ -541,6 +560,15 @@ class RealSite(unittest.TestCase):
             with open(src / "styles.css", "a", encoding="utf-8") as f:
                 f.write("\n/* changed */\n")
             self.assertNotEqual(stylesheet_address(), before)
+
+
+    def test_pages_in_folders_get_the_same_stylesheet_address(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            build.build_www(ROOT / "www", Path(tmp) / "out")
+            top = re.findall(r'<link rel="stylesheet" href="([^"]+)"', (Path(tmp) / "out" / "index.html").read_text(encoding="utf-8"))
+            sub = re.findall(r'<link rel="stylesheet" href="([^"]+)"', (Path(tmp) / "out" / "schools" / "index.html").read_text(encoding="utf-8"))
+            self.assertEqual(len(top), 1)
+            self.assertEqual(sub, ["../" + top[0]])
 
 
 if __name__ == "__main__":
