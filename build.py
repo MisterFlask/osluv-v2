@@ -403,9 +403,12 @@ def build_reports(src: Path, out: Path, base_url: str | None = None, main_url: s
 
     generated: set = set()
 
+    css_version = fingerprint(src / "static" / "main.css")
+    js_version = fingerprint(src / "static" / "sort.js")
+
     def page(rel: str, title: str | None, content: str):
         write(out, rel, templates.render(
-            "base.html", base_url=base_url, main_url=main_url, content=content,
+            "base.html", base_url=base_url, main_url=main_url, content=content, css_version=css_version,
             page_title=f"{title} - {site['title']}" if title else site["title"]), generated)
 
     # Index: newest first; same-day reports in reverse id order, as before.
@@ -429,7 +432,7 @@ def build_reports(src: Path, out: Path, base_url: str | None = None, main_url: s
     # "" at a host's root, "/repo/reports" when the site lives in a subdirectory.
     base_path = urllib.parse.urlsplit(base_url).path.rstrip("/")
     index = templates.render("index.html", rows=rows, headings=headings, figures=str(len(COLUMNS)),
-                             base_path=base_path, base_url=base_url)
+                             base_path=base_path, base_url=base_url, js_version=js_version)
     page("index.html", None, index)
     page("assay/index.html", None, index)  # the old site served the index here too
 
@@ -462,6 +465,15 @@ def build_reports(src: Path, out: Path, base_url: str | None = None, main_url: s
             "files": sum(1 for p in out.rglob("*") if p.is_file())}
 
 
+def fingerprint(path: Path) -> str:
+    """A short hash of a file's contents, added to the address pages load it
+    from (main.css?v=...). Hosts let browsers keep these files for a while
+    (GitHub Pages: ten minutes), so without it a browser can pair a new page
+    with an old stylesheet or script; the address changes with the contents,
+    so it never does."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+
+
 def build_www(src: Path, out: Path) -> int:
     """Copy the main site, adding a fingerprint to its stylesheet's address.
 
@@ -478,7 +490,7 @@ def build_www(src: Path, out: Path) -> int:
     shutil.copytree(src, out)
     css = src / "styles.css"
     if css.is_file():
-        version = hashlib.sha256(css.read_bytes()).hexdigest()[:12]
+        version = fingerprint(css)
         for path in sorted(out.rglob("*.html")):
             text = path.read_text(encoding="utf-8")
             if 'href="styles.css"' in text:

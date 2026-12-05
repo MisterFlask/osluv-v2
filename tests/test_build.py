@@ -205,9 +205,29 @@ class BuildsTheSite(FixtureSite):
 
     def test_index_loads_the_sorting_script_from_this_site(self):
         self.build("https://example.github.io/repo/reports")
-        self.assertIn('<script src="https:&#x2F;&#x2F;example.github.io&#x2F;repo&#x2F;reports/sort.js" defer></script>',
-                      self.read("index.html"))
+        self.assertRegex(self.read("index.html"),
+                         r'<script src="https:&#x2F;&#x2F;example\.github\.io&#x2F;repo&#x2F;reports/sort\.js\?v=[0-9a-f]{12}" defer></script>')
         self.assertTrue((self.out / "sort.js").is_file())
+
+    def test_stylesheet_and_script_addresses_change_with_their_contents(self):
+        # A browser that cached the old file must not use it with a new page.
+        def addresses():
+            self.build()
+            index = self.read("index.html")
+            found = (re.findall(r'href="[^"]*/main\.css\?v=([0-9a-f]{12})"', index),
+                     re.findall(r'src="[^"]*/sort\.js\?v=([0-9a-f]{12})"', index))
+            self.assertEqual([len(f) for f in found], [1, 1])
+            self.assertIn(f"main.css?v={found[0][0]}", self.read("about/process/index.html"))
+            return found
+
+        before = addresses()
+        self.assertEqual(addresses(), before)
+        for name in ("main.css", "sort.js"):
+            with open(self.src / "static" / name, "a", encoding="utf-8") as f:
+                f.write("\n/* changed */\n")
+        after = addresses()
+        self.assertNotEqual(after[0], before[0])
+        self.assertNotEqual(after[1], before[1])
 
     def test_feed_and_sitemap(self):
         self.build()
@@ -251,7 +271,7 @@ class BuildsTheSite(FixtureSite):
 
     def test_base_url_override_for_local_preview(self):
         self.build("http://localhost:8001/")
-        self.assertIn('href="http:&#x2F;&#x2F;localhost:8001/main.css"', self.read("index.html"))
+        self.assertRegex(self.read("index.html"), r'href="http:&#x2F;&#x2F;localhost:8001/main\.css\?v=[0-9a-f]{12}"')
         self.assertNotIn("reports.example.test", self.read("index.html") + self.read("atom.xml") + self.read("sitemap.xml"))
 
     def test_site_in_a_subdirectory(self):
@@ -262,7 +282,7 @@ class BuildsTheSite(FixtureSite):
                           '<img src="https://reports.example.test/logo.png"></body></html>')
         self.build("https://example.github.io/repo/reports")  # the link check must accept this
         index = self.read("index.html")
-        self.assertIn('href="https:&#x2F;&#x2F;example.github.io&#x2F;repo&#x2F;reports/main.css"', index)
+        self.assertRegex(index, r'href="https:&#x2F;&#x2F;example\.github\.io&#x2F;repo&#x2F;reports/main\.css\?v=[0-9a-f]{12}"')
         self.assertIn('<meta property="og:url" content="https://example.github.io/repo/reports/">', index)
         self.assertIn('<a href="/repo/reports/about/process">', index)
         old = self.read("assay/old/index.html")
