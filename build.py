@@ -69,9 +69,10 @@ COLUMNS = [
      "of it is 240\u2013300\u00a0nm light, which counts far more toward the ANSI/IES "
      "exposure limits than far-UVC light does, so lower is better."),
     ("eye_power", "Equivalent 222\u00a0nm eye S(\u03bb) power", "mW",                   "",
-     "The lamp\u2019s power, adjusted for its spectrum: how powerful a lamp of "
-     "pure 222\u00a0nm light would be if it used up the ANSI/IES eye exposure "
-     "limit at the same rate."),
+     "The lamp\u2019s power as the ANSI/IES eye exposure limit counts it, in "
+     "milliwatts of pure 222\u00a0nm light. Wavelengths the limit treats as more "
+     "hazardous count extra, so a lamp with some of that light scores above "
+     "its actual power. Equal to total power \u00d7 the eye limit figure."),
     ("eye_limit", "ANSI/IES eye limit",                    "w<sub>s</sub> / S(222&nbsp;nm)", "%",
      "How quickly the lamp\u2019s light uses up the ANSI/IES eye exposure limit, "
      "compared with pure 222\u00a0nm light of the same intensity. 100% matches "
