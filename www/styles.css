@@ -201,10 +201,12 @@ svg {
   transition: color var(--ease);
 }
 
-/* Hero: what Osluv is, where the work is now, and the two tools */
+/* Hero: what Osluv is. The tools follow in their own section, so the
+   hero has no bottom padding of its own; the next section's top padding
+   is the gap. */
 
 .hero {
-  padding-block: 4rem;
+  padding-block: 4rem 0;
 }
 
 .hero-tagline {
@@ -215,10 +217,6 @@ svg {
   overflow-wrap: break-word;
 }
 
-
-.tools {
-  margin-top: 3rem;
-}
 
 .tool {
   display: flex;
@@ -413,7 +411,7 @@ svg {
   }
 
   .hero {
-    padding-block: 5rem 4rem;
+    padding-block: 5rem 0;
   }
 
   .hero-tagline {
