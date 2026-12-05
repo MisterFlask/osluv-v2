@@ -293,6 +293,16 @@ svg {
   line-height: 1.625;
 }
 
+/* The arrow on links to other sites is drawn rather than typed: Windows
+   shows the ↗ character as a coloured emoji. */
+
+.external {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  vertical-align: -0.0625em;
+}
+
 .card-cta {
   align-self: flex-start;
   margin-top: 1rem;

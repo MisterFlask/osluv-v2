@@ -492,6 +492,26 @@ class RealSite(unittest.TestCase):
             count = build.build_www(ROOT / "www", Path(tmp) / "www")
             self.assertEqual(count, sum(1 for p in (ROOT / "www").rglob("*") if p.is_file()))
 
+    def test_main_site_stylesheet_address_changes_with_the_stylesheet(self):
+        # A browser that cached an old styles.css must not use it with a new page.
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "src"
+            shutil.copytree(ROOT / "www", src)
+
+            def stylesheet_address():
+                build.build_www(src, Path(tmp) / "out")
+                html = (Path(tmp) / "out" / "index.html").read_text(encoding="utf-8")
+                found = re.findall(r'<link rel="stylesheet" href="([^"]+)"', html)
+                self.assertEqual(len(found), 1)
+                self.assertRegex(found[0], r"^styles\.css\?v=[0-9a-f]{12}$")
+                return found[0]
+
+            before = stylesheet_address()
+            self.assertEqual(stylesheet_address(), before)
+            with open(src / "styles.css", "a", encoding="utf-8") as f:
+                f.write("\n/* changed */\n")
+            self.assertNotEqual(stylesheet_address(), before)
+
 
 if __name__ == "__main__":
     unittest.main()

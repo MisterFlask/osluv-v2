@@ -5,7 +5,9 @@
     python3 build.py --base-url http://localhost:8001   # reports links point at a local preview
     python3 build.py --pages https://example.github.io/repo   # dist/pages: both sites as one
 
-www/ is published as it is. The reports site is generated from:
+www/ is published as it is, except that its pages load styles.css under an
+address that changes with the stylesheet's contents (see build_www). The
+reports site is generated from:
 
     reports/site.json      base URL, site title, analytics id, main site's address
     reports/assays.json    the published reports: id, title, date, revision
@@ -29,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import html
 import json
 import re
@@ -442,11 +445,27 @@ def build_reports(src: Path, out: Path, base_url: str | None = None, main_url: s
 
 
 def build_www(src: Path, out: Path) -> int:
+    """Copy the main site, adding a fingerprint to its stylesheet's address.
+
+    Hosts let browsers cache the stylesheet for a while (GitHub Pages: ten
+    minutes), so a browser can show a new page with the old styles. The
+    address the pages use, styles.css?v=<hash of its contents>, changes
+    whenever the stylesheet does, so a browser always fetches the one that
+    goes with the page.
+    """
     if not (src / "index.html").is_file():
         raise BuildError(f"{src / 'index.html'} is missing")
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(src, out)
+    css = src / "styles.css"
+    if css.is_file():
+        version = hashlib.sha256(css.read_bytes()).hexdigest()[:12]
+        for path in sorted(out.rglob("*.html")):
+            text = path.read_text(encoding="utf-8")
+            if 'href="styles.css"' in text:
+                text = text.replace('href="styles.css"', f'href="styles.css?v={version}"')
+                path.write_bytes(text.encode("utf-8"))
     return sum(1 for p in out.rglob("*") if p.is_file())
 
 
