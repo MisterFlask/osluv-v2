@@ -167,7 +167,7 @@ class BuildsTheSite(FixtureSite):
         self.assertEqual(re.findall(r'data-value="([^"]*)"', self.row("Lamp C")), ["25.0", "6.2"])
         self.assertIn('<span class="value">50.0<span class="unit"></span></span>', self.row("Lamp A"))
         self.assertIn('<span class="value">1.6<span class="unit">%</span></span>', self.row("Lamp A"))
-        self.assertNotIn("blank", index)
+        self.assertNotIn('class="value blank"', index)
 
     def test_a_figure_marked_optional_is_left_blank_where_a_report_lacks_it(self):
         name = f"lamp b & co--{ID_B}--R03"
@@ -178,7 +178,7 @@ class BuildsTheSite(FixtureSite):
         row = self.row("Lamp B &amp; Co")
         self.assertEqual(re.findall(r'data-value="([^"]*)"', row), ["100.0"])
         self.assertEqual(row.count('<span class="value blank">&mdash;</span>'), 1)
-        self.assertNotIn("blank", self.row("Lamp A"))
+        self.assertNotIn('class="value blank"', self.row("Lamp A"))
 
     def test_index_says_how_each_lamp_was_set_up_for_the_test(self):
         self.build()

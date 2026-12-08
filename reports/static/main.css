@@ -47,7 +47,7 @@
      set on <html> by the build; the frozen pages in reports/legacy/ do not
      have it and get the width for two. */
   --gutter: 1.75rem;
-  --page-width: min(1400px, calc(45.25rem + var(--figures, 2) * 12.5rem + 2 * var(--gutter)));
+  --page-width: min(1400px, calc(47rem + var(--figures, 2) * 12.5rem + 2 * var(--gutter)));
   --ease: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -222,6 +222,17 @@ hr {
 
 .links a:focus-visible {
   border-radius: 999px;
+}
+
+/* The arrow on a link that leaves for another site, as on the main site.
+   It is drawn rather than typed: Windows shows the ↗ character as a
+   coloured emoji. */
+
+.external {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  vertical-align: -0.0625em;
 }
 
 /* On a lamp's own page the buttons follow the notes */
@@ -504,7 +515,7 @@ hr {
 
 @media (min-width: 80rem) {
   .reports {
-    --columns: minmax(12rem, 2.4fr) repeat(var(--figures), minmax(5.5rem, 1fr)) 16.75rem;
+    --columns: minmax(12rem, 2.4fr) repeat(var(--figures), minmax(5.5rem, 1fr)) 18.5rem;
   }
 
   .reports tbody .lamp {
