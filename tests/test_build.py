@@ -516,10 +516,9 @@ class RealSite(unittest.TestCase):
                 self.assertEqual(external, [])
                 self.assertNotIn("<script", html)
 
-    def test_main_page_and_schools_page_link_to_each_other(self):
-        www = ROOT / "www"
-        self.assertIn('href="schools/"', (www / "index.html").read_text(encoding="utf-8"))
-        self.assertIn('href="../"', (www / "schools" / "index.html").read_text(encoding="utf-8"))
+    def test_schools_page_links_home(self):
+        # The home page does not link to it yet: the page is a draft.
+        self.assertIn('href="../"', (ROOT / "www" / "schools" / "index.html").read_text(encoding="utf-8"))
 
     def test_main_site_links_to_the_reports_site(self):
         # By the address in reports/site.json, which is what --pages looks for
