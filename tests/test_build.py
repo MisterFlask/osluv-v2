@@ -163,8 +163,8 @@ class BuildsTheSite(FixtureSite):
         self.assertEqual(headings, [build.escape(heading) for _, heading, *_ in build.COLUMNS])
         self.assertIn(f'style="--figures: {len(build.COLUMNS)}"', index)
         # In the order of the columns, exactly as the report prints them.
-        self.assertEqual(re.findall(r'data-value="([^"]*)"', self.row("Lamp A")), ["50.0", "2.0", "1.6", "68.6", "134.0"])
-        self.assertEqual(re.findall(r'data-value="([^"]*)"', self.row("Lamp C")), ["25.0", "1", "6.2", "70.2", "280.6"])
+        self.assertEqual(re.findall(r'data-value="([^"]*)"', self.row("Lamp A")), ["50.0", "1.6"])
+        self.assertEqual(re.findall(r'data-value="([^"]*)"', self.row("Lamp C")), ["25.0", "6.2"])
         self.assertIn('<span class="value">50.0<span class="unit"></span></span>', self.row("Lamp A"))
         self.assertIn('<span class="value">1.6<span class="unit">%</span></span>', self.row("Lamp A"))
         self.assertNotIn("blank", index)
@@ -172,11 +172,11 @@ class BuildsTheSite(FixtureSite):
     def test_a_figure_marked_optional_is_left_blank_where_a_report_lacks_it(self):
         name = f"lamp b & co--{ID_B}--R03"
         (self.src / "assays" / f"{name}.html").write_text(
-            self.reports[name].replace("Equivalent 222nm Eye", "Equivalent Eye"), encoding="utf-8")
-        with mock.patch.object(build, "OPTIONAL_FACTS", {"eye_power"}):
+            self.reports[name].replace("Power above 240nm", "Power above"), encoding="utf-8")
+        with mock.patch.object(build, "OPTIONAL_FACTS", {"above_240"}):
             self.build()
         row = self.row("Lamp B &amp; Co")
-        self.assertEqual(re.findall(r'data-value="([^"]*)"', row), ["100.0", "19.5", "0.4", "112.3"])
+        self.assertEqual(re.findall(r'data-value="([^"]*)"', row), ["100.0"])
         self.assertEqual(row.count('<span class="value blank">&mdash;</span>'), 1)
         self.assertNotIn("blank", self.row("Lamp A"))
 
@@ -334,8 +334,8 @@ class RefusesBrokenInput(FixtureSite):
         text = self.reports[name[:-5]]
         (self.src / "assays" / name).write_text(text.replace("Total UVC Optical Power", "Total Optical Power"), encoding="utf-8")
         self.assertBuildFails(name, "Total UVC optical power", "FACTS")
-        (self.src / "assays" / name).write_text(text.replace("(ANSI/IES Eye Limit)", "(Eye Limit)"), encoding="utf-8")
-        self.assertBuildFails(name, "ANSI/IES eye limit")
+        (self.src / "assays" / name).write_text(text.replace("Power above 240nm", "Power above"), encoding="utf-8")
+        self.assertBuildFails(name, "Power above 240\u00a0nm")
 
     def test_revision_bumped_without_new_files(self):
         self.assays[0]["revision"] = 1

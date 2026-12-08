@@ -340,8 +340,8 @@ hr {
 
 /* What each figure means, shown below its heading while it is pointed at
    or focused. The names are underlined with dots to say there is more.
-   The last two figures' explanations open leftwards, so they stay inside
-   the box. */
+   The last figure's explanation opens leftwards, so it stays inside the
+   box. */
 
 .reports thead .num {
   position: relative;
@@ -373,7 +373,7 @@ hr {
   transition: opacity var(--ease), visibility var(--ease);
 }
 
-.reports thead .num:nth-last-child(-n+3) .tip {
+.reports thead .num:nth-last-child(-n+2) .tip {
   right: 0;
   left: auto;
 }

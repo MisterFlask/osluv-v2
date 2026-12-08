@@ -48,8 +48,10 @@ PAGE_TITLE = re.compile(r"\A<!--\s*title:\s*(.+?)\s*-->\n")
 LINK = re.compile(r"""\b(?:href|src)\s*=\s*"([^"]*)\"""")
 REPORT_SUFFIXES = (".html", ".ies", "-spectrum.csv")
 
-# The comparison on the index: one column per figure in the "Quick Facts"
-# box on a report's first page, under the name the report gives it.
+# The comparison on the index: one column for each of these figures from
+# the "Quick Facts" box on a report's first page, under the name the report
+# gives it. The box has other figures too (peak irradiance, the eye limit);
+# they are in the reports but not compared here.
 # To add, drop or reorder a column, change this list; FACTS below says where
 # in a report each value is found.
 #   key, heading, the heading's second line (HTML), unit printed after the value,
@@ -61,23 +63,10 @@ COLUMNS = [
     ("output",    "Total UVC optical power",               "mW",                   "",
      "All the ultraviolet light the lamp gives off, from 200 to 400\u00a0nm, "
      "measured once it has warmed up and its output has stabilized."),
-    ("peak",      "1\u00a0m peak irradiance",                 "\u00b5W/cm\u00b2",             "",
-     "How intense the light is 1\u00a0meter from the lamp, in the direction "
-     "where it is brightest."),
     ("above_240", "Power above 240\u00a0nm",                "share of total",       "%",
      "The share of the lamp\u2019s output at wavelengths above 240\u00a0nm. Most "
      "of it is 240\u2013300\u00a0nm light, which counts far more toward the ANSI/IES "
      "exposure limits than far-UVC light does, so lower is better."),
-    ("eye_power", "Equivalent 222\u00a0nm eye S(\u03bb) power", "mW",                   "",
-     "The lamp\u2019s power as the ANSI/IES eye exposure limit counts it, in "
-     "milliwatts of pure 222\u00a0nm light. Wavelengths the limit treats as more "
-     "hazardous count extra, so a lamp with some of that light scores above "
-     "its actual power. Equal to total power \u00d7 the eye limit figure."),
-    ("eye_limit", "ANSI/IES eye limit",                    "w<sub>s</sub> / S(222&nbsp;nm)", "%",
-     "How quickly the lamp\u2019s light uses up the ANSI/IES eye exposure limit, "
-     "compared with pure 222\u00a0nm light of the same intensity. 100% matches "
-     "pure 222\u00a0nm and lower is better; light below 222\u00a0nm can bring it "
-     "under 100%."),
 ]
 
 # Where each value sits in a report file: the text that opens the part of the
@@ -87,10 +76,7 @@ _NUMBER = rb"(\d+(?:\.\d+)?)"
 _QUICK_FACTS = (b"<b>Quick Facts</b>", 4000)
 FACTS = {
     "output":    (*_QUICK_FACTS, rb"Total UVC Optical Power</td>\s*<td>" + _NUMBER + rb"mW<"),
-    "peak":      (*_QUICK_FACTS, rb"1m Peak Irradiance</td>\s*<td>" + _NUMBER + rb"[^<\d]"),
     "above_240": (*_QUICK_FACTS, rb"Power above 240nm</td>\s*<td>[^<(]*\(" + _NUMBER + rb"%\)"),
-    "eye_power": (*_QUICK_FACTS, rb"Equivalent 222nm Eye S\([^)]*\) Power</td>\s*<td>" + _NUMBER + rb"mW<"),
-    "eye_limit": (*_QUICK_FACTS, rb"\(ANSI/IES Eye Limit\)</td>\s*<td>" + _NUMBER + rb"%<"),
 }
 # Figures a report may go without, which then show as a dash. None at
 # present: every report has all of its Quick Facts.
