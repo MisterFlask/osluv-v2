@@ -42,12 +42,12 @@
   --font-display: "Schibsted Grotesk", var(--font-body);
 
   /* Every page is as wide as the comparison of reports needs and no wider:
-     room for a lamp's name and the links, and 12.5rem for each figure, up
-     to the main site's 1400px. --figures, the number of figure columns, is
+     room for a lamp's name, its maker, the date, the revision and the
+     links, and 12.5rem for each figure, up to the main site's 1400px. --figures, the number of figure columns, is
      set on <html> by the build; the frozen pages in reports/legacy/ do not
      have it and get the width for two. */
   --gutter: 1.75rem;
-  --page-width: min(1400px, calc(47rem + var(--figures, 2) * 12.5rem + 2 * var(--gutter)));
+  --page-width: min(1400px, calc(72rem + var(--figures, 2) * 12.5rem + 2 * var(--gutter)));
   --ease: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -247,10 +247,11 @@ hr {
    The rows are laid out here as grids rather than left to table layout,
    so the figure columns are all one width and the links can sit in a
    different place at each width:
-     from 1280px   lamp | figures | links, on one line
-     from 896px    lamp | figures, with the links under the figures
-     below that    lamp, then the figures, then the links; the figures
-                   scroll sideways while the lamp and its links stay put */
+     from 1280px   lamp | maker | published | revision | figures | links
+     from 896px    the same without the links, which go under the rest
+     below that    lamp, maker, then the date and revision, the figures and
+                   the links; the figures scroll sideways when they need to,
+                   while the lamp, its maker and its links stay put */
 
 .compare {
   margin-top: 2rem;
@@ -273,7 +274,9 @@ hr {
 }
 
 .reports {
-  --columns: minmax(12rem, 2.4fr) repeat(var(--figures), minmax(5.5rem, 1fr));
+  /* maker, published, revision */
+  --details: minmax(7.5rem, 1.4fr) 6.5rem 4.25rem;
+  --columns: minmax(12rem, 2.4fr) var(--details) repeat(var(--figures), minmax(5.5rem, 1fr));
   --inset: 1.5rem;
   font-size: 0.9375rem;
   line-height: 1.5;
@@ -400,8 +403,7 @@ hr {
   visibility: visible;
 }
 
-/* A lamp: its name, when its report was published and at which revision,
-   and how it was set up for the test */
+/* A lamp: its name, and how it was set up for the test */
 
 .reports .name {
   display: block;
@@ -412,7 +414,6 @@ hr {
   text-decoration: none;
 }
 
-.reports .meta,
 .reports .tested-as {
   display: block;
   margin-top: 0.25rem;
@@ -424,7 +425,6 @@ hr {
 }
 
 .reports .revision {
-  margin-left: 0.25rem;
   padding: 0.0625rem 0.375rem;
   border-radius: 0.375rem;
   background: oklch(21% 0.034 264.665 / 0.06);
@@ -432,8 +432,33 @@ hr {
   font-size: 0.75rem;
 }
 
-/* The links to a report's files: under its figures, the lamp to the left
-   of both */
+/* Who makes the lamp and, under the name, where it is sold or that it no
+   longer is; when its report was published; and at which revision. The
+   small top padding sets their text on the lamp name's baseline. */
+
+.reports tbody .maker,
+.reports tbody .date,
+.reports tbody .rev {
+  padding-top: 0.125rem;
+}
+
+.reports .maker-name {
+  display: block;
+}
+
+.reports .store {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.reports .date {
+  white-space: nowrap;
+}
+
+/* The links to a report's files: under the rest of its row, the lamp to
+   the left of both */
 
 .reports tbody .lamp {
   grid-row: span 2;
@@ -515,7 +540,7 @@ hr {
 
 @media (min-width: 80rem) {
   .reports {
-    --columns: minmax(12rem, 2.4fr) repeat(var(--figures), minmax(5.5rem, 1fr)) 18.5rem;
+    --columns: minmax(12rem, 2.4fr) var(--details) repeat(var(--figures), minmax(5.5rem, 1fr)) 18.5rem;
   }
 
   .reports tbody .lamp {
@@ -559,11 +584,42 @@ hr {
     column-gap: 1rem;
   }
 
-  .reports thead .lamp {
+  .reports thead .lamp,
+  .reports thead .maker,
+  .reports thead .date,
+  .reports thead .rev {
     display: none;
   }
 
+  /* The maker and where to buy share a line under the lamp's name. */
+  .reports tbody .maker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.75rem;
+    margin-top: 0.25rem;
+    padding-top: 0;
+  }
+
+  .reports .store {
+    margin-top: 0;
+  }
+
+  /* The date and the revision sit side by side above the figures, which
+     start a line of their own. */
+  .reports tbody .date,
+  .reports tbody .rev {
+    margin-top: 0.25rem;
+    padding-top: 0;
+    font-size: 0.8125rem;
+  }
+
+  .reports tbody .rev + .num {
+    grid-column-start: 1;
+  }
+
   .reports tbody .lamp,
+  .reports tbody .maker,
   .reports tbody .links {
     position: sticky;
     left: var(--inset);

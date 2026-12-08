@@ -10,7 +10,8 @@ address that changes with the stylesheet's contents (see build_www). The
 reports site is generated from:
 
     reports/site.json      base URL, site title, analytics id, main site's address
-    reports/assays.json    the published reports: id, title, date, revision
+    reports/assays.json    the published reports: id, title, date, revision,
+                           and where each lamp is sold
     reports/assays/        the report files, published under /static/assay/
     reports/pages/         extra pages (about/...), one HTML fragment each
     reports/templates/     page templates
@@ -86,6 +87,13 @@ OPTIONAL_FACTS: set = set()
 TESTED_AS = (b"REPORT OF TEST</h3>", 800, rb"</h1>\s*<h2[^>]*>([^<]*)</h2>")
 
 
+# Who made the lamp: the "Manufacturer" line of the "Considered Article" box.
+# A report whose maker was not recorded has a placeholder there instead; the
+# index then shows a dash unless assays.json names the maker.
+MAKER = (b"Considered Article</th>", 800, rb"Manufacturer</td>\s*<td[^>]*>([^<]*)</td>")
+NO_MAKER = {"", "x", "unknown", "tbd", "none", "n/a"}
+
+
 class BuildError(Exception):
     """Something in the source is wrong; the message says what to fix."""
 
@@ -143,7 +151,19 @@ class Assay:
             raise BuildError(f"{where}: date must be YYYY-MM-DD, got {raw['date']!r}") from None
         if not isinstance(raw["revision"], int) or isinstance(raw["revision"], bool) or raw["revision"] < 0:
             raise BuildError(f"{where}: revision must be a whole number (0 for R00), got {raw['revision']!r}")
+        self.revision_number = raw["revision"]
         self.revision = f"R{raw['revision']:02d}"
+        # Optional. "maker" overrides the maker the report names. "store" is the
+        # page where the lamp can be bought, or false if it is no longer sold;
+        # left out, the index says nothing either way.
+        self.maker = raw.get("maker")
+        if self.maker is not None and (not isinstance(self.maker, str) or not self.maker.strip()):
+            raise BuildError(f"{where}: maker must be a name, got {self.maker!r}")
+        self.store = raw.get("store", ...)  # ... means not given
+        if self.store is not ... and self.store is not False and not (
+                isinstance(self.store, str) and re.fullmatch(r"https?://[^\s\"<>]+", self.store)):
+            raise BuildError(f"{where}: store must be the address of the page where the lamp is sold "
+                             f"(https://...), or false if it is no longer sold; got {self.store!r}")
         self.file_stem = raw.get("file_stem") or f"{self.title.lower()}--{self.id}--{self.revision}"
         self.notes = (raw.get("notes") or default_notes).strip() + "\n"
 
@@ -163,7 +183,7 @@ def find_in_report(data: bytes, where: tuple):
 
 
 def read_report(path: Path):
-    """The headline values of a report file, and how the lamp was tested.
+    """The headline values of a report file, how the lamp was tested, and its maker.
 
     Values stay as the text the report prints ("98.2", "1.368"), so the
     index shows the same digits as the report. A value the report does not
@@ -179,7 +199,8 @@ def read_report(path: Path):
     tested_as = html.unescape(find_in_report(data, TESTED_AS) or "").strip()
     if tested_as.startswith("("):  # the cover prints it in brackets
         tested_as = tested_as[1:-1] if tested_as.endswith(")") else tested_as[1:]
-    return facts, tested_as.strip()
+    maker = html.unescape(find_in_report(data, MAKER) or "").strip()
+    return facts, tested_as.strip(), None if maker.lower() in NO_MAKER else maker
 
 
 def read_json(path: Path):
@@ -207,7 +228,8 @@ def load_assays(src: Path, default_notes: str) -> list[Assay]:
             raise BuildError(
                 f"{assay.title} ({assay.revision}) is listed in assays.json but these files are not in "
                 f"{src / 'assays'}:\n  " + "\n  ".join(absent))
-        assay.facts, assay.tested_as = read_report(src / "assays" / assay.files[0])
+        assay.facts, assay.tested_as, maker = read_report(src / "assays" / assay.files[0])
+        assay.maker = assay.maker or maker
     return assays
 
 
@@ -408,9 +430,18 @@ def build_reports(src: Path, out: Path, base_url: str | None = None, main_url: s
             return templates.render("index_cell_blank.html")
         return templates.render("index_cell.html", value=value, unit=unit)
 
+    def store(a: Assay) -> str:
+        if a.store is ...:
+            return ""
+        if a.store is False:
+            return templates.render("index_store_none.html")
+        return templates.render("index_store.html", url=a.store)
+
     rows = "".join(
         templates.render("index_row.html", base_url=base_url, title=a.title, file_stem=a.file_stem,
-                         revision=a.revision, date_iso=a.date.isoformat(),
+                         maker=a.maker or "", maker_shown=a.maker or "\u2014", store=store(a),
+                         revision=a.revision, revision_number=str(a.revision_number),
+                         date_iso=a.date.isoformat(), date_number=str(a.date.toordinal()),
                          date=f"{a.date:%b} {a.date.day}, {a.date.year}",  # Jun 11, 2025
                          tested_as=a.tested_as, permalink=f"{base_url}/assay/{a.id}/",
                          cells="".join(cell(a, key, unit) for key, _, _, unit, _ in COLUMNS))

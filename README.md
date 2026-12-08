@@ -88,8 +88,14 @@ A Pages site can answer for one custom domain only, so this layout cannot by its
    {"id": "27c4ca60-0da7-4669-8cc7-36746a06fb62", "title": "Aerolamp DevKit", "date": "2025-06-11", "revision": 0}
    ```
 
-   `revision` is the number after `R`. Optional keys: `notes` (HTML shown on the lamp's page in place of
-   "No report metadata currently available.") and `file_stem` (if the files are not named after the title).
+   `revision` is the number after `R`. Optional keys:
+
+   - `store`: the address of the page where the lamp can be bought, shown on the index as "Store page".
+     Write `"store": false` for a lamp that is no longer sold, and the index says "Not currently sold".
+     Left out, the index says nothing either way, so add one or the other once it is known.
+   - `maker`: who makes the lamp, if the report does not say or the name should read differently.
+   - `notes`: HTML shown on the lamp's page in place of "No report metadata currently available."
+   - `file_stem`: if the files are not named after the title.
 3. Run `python3 build.py`.
 
 For a new revision of an existing report, add the new files, raise `revision`, and delete the old revision's files if they should stop being available.
@@ -98,7 +104,7 @@ The build refuses to finish if a listed report is missing a file, and names the 
 
 ### The comparison on the index
 
-The index shows the reports side by side: one row per lamp, and one column for each of two figures from the "Quick Facts" box on a report's first page, under the name the report gives it. A visitor can sort by any column.
+The index shows the reports side by side, one row per lamp. The columns are the lamp, its maker and where to buy it, when the report was published, its revision, and two figures from the "Quick Facts" box on a report's first page, each under the name the report gives it. A visitor can sort by any column.
 
 The figures are not typed in anywhere. The build reads them out of each report's `.html` file, so the index cannot disagree with the report it links to:
 
@@ -107,7 +113,7 @@ The figures are not typed in anywhere. The build reads them out of each report's
 | Total UVC optical power | "Total UVC Optical Power" |
 | Power above 240 nm | the percentage beside "Power above 240nm" |
 
-The line under a lamp's name saying how it was set up for the test is the bracketed line on the report's cover.
+The line under a lamp's name saying how it was set up for the test is the bracketed line on the report's cover. The maker is the "Manufacturer" line in the report's "Considered Article" box; where a report has only a placeholder there (the Beacon report says "X"), the index shows a dash until `assays.json` names the maker. The date and revision are the ones in `assays.json`, and the store page is the one given there.
 
 If a report does not contain one of these figures the build stops and names the report and the figure, rather than publish a gap nobody chose. The columns are the `COLUMNS` list near the top of `build.py`, and `FACTS` beneath it says where each figure is looked for; adding, removing or reordering a column is a change to those two and nothing else. A figure that some reports will never have goes in `OPTIONAL_FACTS`, and shows as a dash where it is missing.
 

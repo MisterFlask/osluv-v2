@@ -1,10 +1,16 @@
 [
-  {"id": "27c4ca60-0da7-4669-8cc7-36746a06fb62", "title": "Aerolamp DevKit",            "date": "2025-06-11", "revision": 0},
-  {"id": "9b03c8ee-745b-467e-a152-e270217ae50b", "title": "Nukit Torch R2 3v7",         "date": "2024-07-05", "revision": 0},
-  {"id": "1095d225-bc5c-4051-8d4e-338ec263745d", "title": "Visium 1",                   "date": "2024-06-06", "revision": 0},
-  {"id": "e19b7def-1ae1-47ed-b847-44fb3c231b3f", "title": "UVPro222 B1",                "date": "2024-05-30", "revision": 0},
-  {"id": "73960dbb-abb7-45ed-bd57-5c706636ca15", "title": "UVPro222 B2",                "date": "2024-05-24", "revision": 4},
+  {"id": "27c4ca60-0da7-4669-8cc7-36746a06fb62", "title": "Aerolamp DevKit",            "date": "2025-06-11", "revision": 0,
+   "store": "https://aerolamp.net/products/devkit"},
+  {"id": "9b03c8ee-745b-467e-a152-e270217ae50b", "title": "Nukit Torch R2 3v7",         "date": "2024-07-05", "revision": 0,
+   "store": "https://cybernightmarket.com/products/mini-far-uvc-lights-set"},
+  {"id": "1095d225-bc5c-4051-8d4e-338ec263745d", "title": "Visium 1",                   "date": "2024-06-06", "revision": 0,
+   "store": "https://visiumshop.com/products/visium-1-far-uvc-light-recessed-mount-diffused-optics"},
+  {"id": "e19b7def-1ae1-47ed-b847-44fb3c231b3f", "title": "UVPro222 B1",                "date": "2024-05-30", "revision": 0,
+   "store": "https://bioabundances.com/products/uv-pro-faruv-safe-germicidal-ultraviolet-light"},
+  {"id": "73960dbb-abb7-45ed-bd57-5c706636ca15", "title": "UVPro222 B2",                "date": "2024-05-24", "revision": 4,
+   "store": "https://bioabundances.com/products/uv-pro-faruv-safe-germicidal-ultraviolet-light"},
   {"id": "1e85a0e8-4704-4e11-afd2-8472ced14c89", "title": "Lumenizer Zone",             "date": "2024-05-24", "revision": 3},
   {"id": "b00e6efc-a325-414c-ac2d-85ece848746f", "title": "Beacon",                     "date": "2024-04-15", "revision": 0},
-  {"id": "f512edd9-08a0-4892-9396-bcf375f0d120", "title": "Sterilray GermBuster Sabre", "date": "2023-12-11", "revision": 0}
+  {"id": "f512edd9-08a0-4892-9396-bcf375f0d120", "title": "Sterilray GermBuster Sabre", "date": "2023-12-11", "revision": 0,
+   "store": "https://sterilray.com/products/germbuster-sabre"}
 ]
