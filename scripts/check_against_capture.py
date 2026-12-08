@@ -31,14 +31,25 @@ import sys
 import urllib.parse
 from pathlib import Path
 
-# Deliberate differences from the old site. Each is undone before comparing,
-# so anything else that differs is reported.
+# Deliberate differences from the old site. Each is undone before comparing
+# (every "new" text put back to the "old" one), so anything else that
+# differs is reported.
 INTENDED = [
     {
         "why": "the logo is now served by the site itself instead of hotlinked from a Squarespace CDN",
-        "new": b'<img src="https:&#x2F;&#x2F;reports.osluv.org/logo.png" class="logo"/>',
-        "old": b'<img src="https://images.squarespace-cdn.com/content/v1/648375dfaae7d615a6c34dbd/'
-               b'fdff095d-cce4-4c73-9c79-85f71b7d2f59/Primary+Logo+Dark+Purple+Full+Color.png?format=1500w" class="logo"/>',
+        "undo": [
+            (b'<img src="https:&#x2F;&#x2F;reports.osluv.org/logo.png" class="logo"/>',
+             b'<img src="https://images.squarespace-cdn.com/content/v1/648375dfaae7d615a6c34dbd/'
+             b'fdff095d-cce4-4c73-9c79-85f71b7d2f59/Primary+Logo+Dark+Purple+Full+Color.png?format=1500w" class="logo"/>'),
+        ],
+    },
+    {
+        "why": 'the name is now written "Osluv", and "UVC" has no hyphen (feed and page titles)',
+        "undo": [
+            (b"Osluv Reports", b"OSLUV Reports"),
+            (b"Osluv UVC Lamp Reports", b"OSLUV UV-C Lamp Reports"),
+            (b"<title>Osluv Assay</title>", b"<title>OSLUV Assay</title>"),
+        ],
     },
 ]
 # Redesigned after the copy: the pages built from reports/templates/, and the
@@ -95,7 +106,8 @@ def main(argv=None) -> int:
             continue
         restored = data
         for change in INTENDED:
-            restored = restored.replace(change["new"], change["old"])
+            for new, old in change["undo"]:
+                restored = restored.replace(new, old)
         if hashlib.sha256(restored).hexdigest() == entry["sha256"]:
             adjusted += 1
             continue

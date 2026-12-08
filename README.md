@@ -1,6 +1,6 @@
 # osluv-v2
 
-Source for the two OSLUV websites:
+Source for the two Osluv websites:
 
 | Site | Source | What it is |
 | --- | --- | --- |
@@ -8,6 +8,17 @@ Source for the two OSLUV websites:
 | `reports.osluv.org` | [`reports/`](reports/) | Lamp assay reports. Pages are generated from a list of reports and a few templates. |
 
 `illuminate.osluv.org` is a separate application with its own repository and is not part of this one.
+
+## House style
+
+- The name is written **Osluv**, not OSLUV. Addresses that contain it (`github.com/OSLUV`, `x.com/TheOSLUVProject`) stay as they are.
+- **open-source**, with a hyphen.
+- **far-UVC** (Far-UVC to start a sentence or heading) and **UVC**, never UV-C.
+- American spelling: meter, center, color.
+- Text is black and links are blue. No grey, off-black or translucent text.
+- Font sizes are in `rem` or `em`, never pixels, so the pages follow the reader's own font size.
+
+`tests/test_house_style.py` checks these. The report files in `reports/assays/` come from the report generator and are published as it wrote them, so they keep their own wording and styling.
 
 ## Build
 
@@ -62,7 +73,7 @@ That writes `dist/pages`. To confirm the published site serves exactly that, fil
 python3 scripts/check_deployment.py dist/pages https://misterflask.github.io/osluv-v2
 ```
 
-The two sites link to each other by their own addresses: the main page's "Benchmarking for Far-UVC devices" card goes to `reports.osluv.org`, and "Back to main site" on the reports goes to `www.osluv.org`. In the combined build both links are pointed at the copies published together, so a visitor stays on the one site.
+The two sites link to each other by their own addresses: the main page's "Benchmarking for far-UVC devices" card goes to `reports.osluv.org`, and "Back to main site" on the reports goes to `www.osluv.org`. In the combined build both links are pointed at the copies published together, so a visitor stays on the one site.
 
 A Pages site can answer for one custom domain only, so this layout cannot by itself serve both `www.osluv.org` and `reports.osluv.org`; the separate `dist/www` and `dist/reports` builds are for hosting them under their own names.
 
@@ -141,7 +152,7 @@ python3 scripts/check_against_capture.py dist/reports migration/reports.osluv.or
 
 At the time of the copy, the build served all 44 addresses the old server did: 30 byte for byte, and 14 differing only in that the logo is now served by the site itself rather than loaded from a Squarespace address.
 
-The pages have been redesigned since, to look like the main site, and the index now compares the reports' headline figures. The index, the lamp and about pages and the stylesheet (13 addresses) therefore no longer match the old server, and the check only confirms they are still served. The report files, feeds, sitemap and the rest are still compared byte for byte, which is why links in the pages and the feed still read `&#x2F;` for `/`, as the old generator wrote them.
+The pages have been redesigned since, to look like the main site, and the index now compares the reports' headline figures. The index, the lamp and about pages and the stylesheet (13 addresses) therefore no longer match the old server, and the check only confirms they are still served. The report files, feeds, sitemap and the rest are still compared byte for byte, which is why links in the pages and the feed still read `&#x2F;` for `/`, as the old generator wrote them. The one allowance is the name: the feeds and the two pages in `legacy/` now say "Osluv" where the old server said "OSLUV", and the check knows to expect that.
 
 If the old server is still running when the domains are switched, capture it again first so nothing published in the meantime is lost:
 

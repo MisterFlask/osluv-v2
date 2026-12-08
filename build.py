@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the OSLUV websites into dist/.
+"""Build the Osluv websites into dist/.
 
     python3 build.py                                    # dist/www and dist/reports
     python3 build.py --base-url http://localhost:8001   # reports links point at a local preview
@@ -62,7 +62,7 @@ COLUMNS = [
      "All the ultraviolet light the lamp gives off, from 200 to 400\u00a0nm, "
      "measured once it has warmed up and its output has stabilized."),
     ("peak",      "1\u00a0m peak irradiance",                 "\u00b5W/cm\u00b2",             "",
-     "How intense the light is 1\u00a0metre from the lamp, in the direction "
+     "How intense the light is 1\u00a0meter from the lamp, in the direction "
      "where it is brightest."),
     ("above_240", "Power above 240\u00a0nm",                "share of total",       "%",
      "The share of the lamp\u2019s output at wavelengths above 240\u00a0nm. Most "
@@ -548,7 +548,7 @@ def build_pages(www: Path, reports: Path, out: Path, base_url: str) -> dict:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Build the OSLUV websites into dist/.")
+    ap = argparse.ArgumentParser(description="Build the Osluv websites into dist/.")
     ap.add_argument("--out", type=Path, default=ROOT / "dist", help="output directory (default: dist)")
     ap.add_argument("--base-url", help="override the reports site's base URL, e.g. for a local preview")
     ap.add_argument("--only", choices=("www", "reports"), help="build just one of the two sites")

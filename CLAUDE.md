@@ -7,3 +7,5 @@ Before merging, run the tests:
 ```bash
 python3 -m unittest discover -s tests
 ```
+
+Follow the house style in `README.md` (the name is written Osluv; open-source; far-UVC and UVC; black text; font sizes in rem).

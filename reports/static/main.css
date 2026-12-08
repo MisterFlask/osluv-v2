@@ -3,6 +3,11 @@
    Looks like www.osluv.org: the same typefaces, colours and background
    glows, and the logo in the same place.
 
+   Every font size is in rem or em, so the pages follow the size set in the
+   browser or the operating system; none is given in pixels. Text is black
+   (--ink), links are blue (--link); no text is grey, off-black or
+   translucent.
+
    The header and container are named as the previous site named them
    (#brand-box-top, .logo, #right, .link, #master-container). The frozen
    pages in reports/legacy/ still use those names and load this stylesheet,
@@ -19,10 +24,7 @@
 }
 
 :root {
-  --ink: oklch(14.5% 0 0);
-  --ink-strong: oklch(21% 0.034 264.665);
-  --muted: oklch(44.6% 0.03 256.802);
-  --faint: oklch(55.1% 0.027 264.364);
+  --ink: #000;
   --link: oklch(54.6% 0.245 262.881);
   --link-hover: oklch(42.4% 0.199 265.638);
   --brand: #452d7a; /* the logo's purple */
@@ -115,7 +117,7 @@ body::after {
 
 #right .link {
   font-size: 0.875rem;
-  color: var(--muted);
+  color: var(--ink);
   text-decoration: none;
   white-space: nowrap;
   transition: color var(--ease);
@@ -133,7 +135,6 @@ body::after {
   padding: 4rem var(--gutter) 6rem;
   font-size: 1.0625rem;
   line-height: 1.65;
-  color: var(--muted);
 }
 
 h1 {
@@ -142,7 +143,6 @@ h1 {
   font-size: 2.25rem;
   font-weight: 400;
   line-height: 1.2;
-  color: var(--ink);
   overflow-wrap: break-word;
 }
 
@@ -178,13 +178,13 @@ hr {
   display: inline-block;
   margin-bottom: 0.75rem;
   font-size: 0.875rem;
-  color: var(--muted);
+  color: var(--ink);
   text-decoration: none;
 }
 
 .crumb::after {
   content: "\00a0/";
-  color: var(--faint);
+  color: var(--ink);
 }
 
 /* Links to a report and its files, drawn as buttons */
@@ -203,7 +203,7 @@ hr {
   font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.25rem;
-  color: var(--ink-strong);
+  color: var(--ink);
   text-decoration: none;
   white-space: nowrap;
   transition: color var(--ease), background-color var(--ease), border-color var(--ease);
@@ -294,14 +294,12 @@ hr {
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.4;
-  color: var(--muted);
 }
 
 .reports thead small {
   display: block;
   font-size: 0.75rem;
   font-weight: 400;
-  color: var(--faint);
 }
 
 .reports thead sub {
@@ -321,7 +319,6 @@ hr {
 .reports thead button .label::after {
   content: "\2193";
   margin-left: 0.25rem;
-  color: var(--faint);
   opacity: 0;
   transition: opacity var(--ease);
 }
@@ -330,10 +327,6 @@ hr {
   outline: 2px solid var(--link);
   outline-offset: 4px;
   border-radius: 2px;
-}
-
-.reports th[aria-sort] .label {
-  color: var(--ink);
 }
 
 .reports th[aria-sort] button .label::after {
@@ -355,7 +348,7 @@ hr {
 }
 
 .reports thead .num .label {
-  text-decoration: underline dotted var(--faint);
+  text-decoration: underline dotted;
   text-underline-offset: 0.2em;
 }
 
@@ -367,7 +360,7 @@ hr {
   width: 16rem;
   padding: 0.625rem 0.75rem;
   border-radius: 0.5rem;
-  background: var(--ink-strong);
+  background: var(--ink);
   box-shadow: 0 8px 24px -8px oklch(21% 0.034 264.665 / 0.4);
   font-size: 0.8125rem;
   font-weight: 400;
@@ -408,11 +401,6 @@ hr {
   display: block;
   margin-top: 0.25rem;
   font-size: 0.8125rem;
-  color: var(--muted);
-}
-
-.reports .tested-as {
-  color: var(--faint);
 }
 
 .reports .tested-as:empty {
@@ -426,7 +414,6 @@ hr {
   background: oklch(21% 0.034 264.665 / 0.06);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.75rem;
-  color: var(--ink-strong);
 }
 
 /* The links to a report's files: under its figures, the lamp to the left
@@ -460,16 +447,10 @@ hr {
   font-size: 1.125rem;
   line-height: 1.35;
   white-space: nowrap;
-  color: var(--ink);
 }
 
 .reports .unit {
   font-size: 0.8125rem;
-  color: var(--muted);
-}
-
-.reports .blank {
-  color: var(--faint);
 }
 
 /* What the figures are, under the table */
@@ -479,7 +460,6 @@ hr {
   margin-top: 1.25rem;
   font-size: 0.8125rem;
   line-height: 1.6;
-  color: var(--faint);
 }
 
 /* Hover colours, only where the device can hover */
@@ -492,18 +472,17 @@ hr {
 
   #right .link:hover,
   .crumb:hover {
-    color: var(--ink-strong);
+    color: var(--link);
   }
 
   .links a:hover {
-    border-color: var(--ink-strong);
+    border-color: var(--ink);
     background: #fff;
-    color: var(--ink-strong);
   }
 
   .links a.primary:hover {
-    border-color: var(--ink-strong);
-    background: var(--ink-strong);
+    border-color: var(--ink);
+    background: var(--ink);
     color: #fff;
   }
 
