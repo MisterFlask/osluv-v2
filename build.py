@@ -396,6 +396,7 @@ def build_reports(src: Path, out: Path, base_url: str | None = None, main_url: s
     def page(rel: str, title: str | None, content: str):
         write(out, rel, templates.render(
             "base.html", base_url=base_url, main_url=main_url, content=content, css_version=css_version,
+            figures=str(len(COLUMNS)),  # the stylesheet sizes the page and the comparison's columns from it
             page_title=f"{title} - {site['title']}" if title else site["title"]), generated)
 
     # Index: newest first; same-day reports in reverse id order, as before.
@@ -418,7 +419,7 @@ def build_reports(src: Path, out: Path, base_url: str | None = None, main_url: s
                        for key, heading, detail, _, tip in COLUMNS)
     # "" at a host's root, "/repo/reports" when the site lives in a subdirectory.
     base_path = urllib.parse.urlsplit(base_url).path.rstrip("/")
-    index = templates.render("index.html", rows=rows, headings=headings, figures=str(len(COLUMNS)),
+    index = templates.render("index.html", rows=rows, headings=headings,
                              base_path=base_path, base_url=base_url, js_version=js_version)
     page("index.html", None, index)
     page("assay/index.html", None, index)  # the old site served the index here too
