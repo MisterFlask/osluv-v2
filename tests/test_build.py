@@ -26,8 +26,7 @@ ID_C = "33333333-3333-4333-8333-333333333333"
 GTAG = b"googletagmanager.com/gtag/js?id=G-TEST"
 
 
-def report(output="98.2", peak="9.5", above_240="0.4", eye_power="108.0", eye_limit="110.0", tested_as=None,
-           maker="Example Lamps &amp; Co"):
+def report(output="98.2", peak="9.5", above_240="0.4", eye_power="108.0", eye_limit="110.0", tested_as=None):
     """A report cut down to the parts the index reads from, marked up as the real ones are."""
     cover = f'<h2 class="nomargin">{tested_as}</h2>' if tested_as else ""
     return f"""<html><head><title>r</title></head><body>
@@ -82,7 +81,7 @@ def report(output="98.2", peak="9.5", above_240="0.4", eye_power="108.0", eye_li
 <tbody>
 <tr>
 <td class="acq-q">Manufacturer</td>
-<td class="acq-a">{maker}</td>
+<td class="acq-a">Example Lamps &amp; Co</td>
 </tr>
 <tr>
 <td class="acq-q">— Model Name</td>
@@ -120,7 +119,7 @@ class FixtureSite(unittest.TestCase):
             "lamp a--%s--R00" % ID_A: report(output="50.0", peak="2.0", above_240="1.6", eye_power="68.6",
                                              eye_limit="134.0", tested_as="(Bench supply; 12 V)"),
             "lamp b & co--%s--R03" % ID_B: report(output="100.0", peak="19.5", above_240="0.4", eye_power="112.3",
-                                                  eye_limit="112.3", maker="X"),  # as a report with no maker has it
+                                                  eye_limit="112.3"),
             "lamp c--%s--R12" % ID_C: report(output="25.0", peak="1", above_240="6.2", eye_power="70.2",
                                              eye_limit="280.6", tested_as="(Diffuser fitted"),
         }
@@ -194,21 +193,10 @@ class BuildsTheSite(FixtureSite):
         self.assertEqual(row.count('<span class="value blank">&mdash;</span>'), 1)
         self.assertNotIn('class="value blank"', self.row("Lamp A"))
 
-    def test_index_names_each_lamp_s_maker_as_its_report_does(self):
+    def test_index_does_not_name_the_maker_a_report_gives(self):
+        # The names in the reports are those of the time of the test.
         self.build()
-        self.assertIn('data-text="Example Lamps &amp; Co"', self.row("Lamp A"))
-        self.assertIn('<span class="maker-name">Example Lamps &amp; Co</span>', self.row("Lamp A"))
-        # A report that does not say gets a dash, and nothing to sort by.
-        self.assertIn('data-text=""', self.row("Lamp B &amp; Co"))
-        self.assertIn('<span class="maker-name">\u2014</span>', self.row("Lamp B &amp; Co"))
-
-    def test_a_maker_in_the_list_of_reports_wins_over_the_report(self):
-        self.assays[0]["maker"] = "Renamed Lamps"
-        self.assays[1]["maker"] = "Found Out Later Ltd"
-        self.save()
-        self.build()
-        self.assertIn('<span class="maker-name">Renamed Lamps</span>', self.row("Lamp A"))
-        self.assertIn('<span class="maker-name">Found Out Later Ltd</span>', self.row("Lamp B &amp; Co"))
+        self.assertNotIn("Example Lamps", self.read("index.html"))
 
     def test_index_links_to_where_a_lamp_is_sold_or_says_it_is_not(self):
         self.assays[0]["store"] = "https://shop.example.test/lamp-a?colour=black"
@@ -224,7 +212,7 @@ class BuildsTheSite(FixtureSite):
         self.build()
         index = self.read("index.html")
         headings = re.findall(r'<th role="columnheader" scope="col" class="(\w+)"', index)
-        self.assertEqual(headings[:4], ["lamp", "maker", "date", "rev"])
+        self.assertEqual(headings[:4], ["lamp", "buy", "date", "rev"])
         self.assertEqual(headings[-1], "links")
         row = self.row("Lamp C")
         self.assertIn('<td role="cell" class="date" data-order="739253"><time datetime="2025-01-02">Jan 2, 2025</time></td>', row)
@@ -252,7 +240,7 @@ class BuildsTheSite(FixtureSite):
         self.build()
         rows = re.findall(r'<tr role="row">.*?</tr>', self.read("index.html"), re.S)
         self.assertEqual(len(rows), 1 + 3)
-        # lamp, maker, published, revision, the figures, links
+        # lamp, where to buy, published, revision, the figures, links
         self.assertEqual({len(re.findall(r"<t[hd] ", row)) for row in rows}, {4 + len(build.COLUMNS) + 1})
 
     def test_index_loads_the_sorting_script_from_this_site(self):
@@ -403,7 +391,7 @@ class RefusesBrokenInput(FixtureSite):
         for field, value, message in (("date", "05/24/2024", "YYYY-MM-DD"), ("id", "not-a-uuid", "UUID"),
                                       ("revision", "R03", "whole number"), ("title", " ", "title is empty"),
                                       ("store", "shop.example.test/lamp", "store must be"),
-                                      ("store", None, "store must be"), ("maker", " ", "maker must be")):
+                                      ("store", None, "store must be")):
             with self.subTest(field):
                 saved = dict(self.assays[0])
                 self.assays[0][field] = value

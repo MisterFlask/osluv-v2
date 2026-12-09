@@ -5,7 +5,7 @@
 // press sorts by that column, the second reverses it, the third returns to
 // the published order. Figures, dates and revisions start largest or
 // latest first; names start at A. Lamps with nothing in the column (no
-// figure in the report, no maker recorded) always come last.
+// figure in the report) always come last.
 
 (function () {
   "use strict";
@@ -19,13 +19,12 @@
   var sortedBy = -1; // column index, or -1 for the published order
   var ascending = false;
 
-  // What a row is sorted on in a column: the lamp's name, a name the cell
-  // gives (data-text), a figure as the report prints it (data-value), or a
-  // number that stands for what the cell shows, such as a date (data-order).
+  // What a row is sorted on in a column: the lamp's name, a figure as the
+  // report prints it (data-value), or a number that stands for what the cell
+  // shows, such as a date (data-order).
   function key(row, column) {
     var cell = row.cells[column];
     if (column === 0) return cell.querySelector(".name").textContent.trim().toLowerCase();
-    if (cell.hasAttribute("data-text")) return cell.getAttribute("data-text").trim().toLowerCase() || null;
     var number = cell.getAttribute("data-value") || cell.getAttribute("data-order");
     return number ? parseFloat(number) : null;
   }
@@ -51,8 +50,8 @@
   }
 
   headings.forEach(function (heading, column) {
-    if (heading.classList.contains("links")) return; // nothing to sort by
-    var startsAscending = heading.classList.contains("lamp") || heading.classList.contains("maker");
+    if (heading.classList.contains("links") || heading.classList.contains("buy")) return; // nothing to sort by
+    var startsAscending = heading.classList.contains("lamp");
     var button = document.createElement("button");
     button.type = "button";
     // The heading's explanation stays beside the button rather than in it,

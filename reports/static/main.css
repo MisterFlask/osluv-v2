@@ -42,7 +42,7 @@
   --font-display: "Schibsted Grotesk", var(--font-body);
 
   /* Every page is as wide as the comparison of reports needs and no wider:
-     room for a lamp's name, its maker, the date, the revision and the
+     room for a lamp's name, where to buy it, the date, the revision and the
      links, and 12.5rem for each figure, up to the main site's 1400px. --figures, the number of figure columns, is
      set on <html> by the build; the frozen pages in reports/legacy/ do not
      have it and get the width for two. */
@@ -247,11 +247,11 @@ hr {
    The rows are laid out here as grids rather than left to table layout,
    so the figure columns are all one width and the links can sit in a
    different place at each width:
-     from 1280px   lamp | maker | published | revision | figures | links
+     from 1280px   lamp | where to buy | published | revision | figures | links
      from 896px    the same without the links, which go under the rest
-     below that    lamp, maker, then the date and revision, the figures and
+     below that    lamp, where to buy, then the date and revision, the figures and
                    the links; the figures scroll sideways when they need to,
-                   while the lamp, its maker and its links stay put */
+                   while the lamp, where to buy it and its links stay put */
 
 .compare {
   margin-top: 2rem;
@@ -274,8 +274,8 @@ hr {
 }
 
 .reports {
-  /* maker, published, revision */
-  --details: minmax(7.5rem, 1.4fr) 6.5rem 4.25rem;
+  /* where to buy, published, revision */
+  --details: minmax(7.5rem, 1fr) 6.5rem 4.25rem;
   --columns: minmax(12rem, 2.4fr) var(--details) repeat(var(--figures), minmax(5.5rem, 1fr));
   --inset: 1.5rem;
   font-size: 0.9375rem;
@@ -432,24 +432,17 @@ hr {
   font-size: 0.75rem;
 }
 
-/* Who makes the lamp and, under the name, where it is sold or that it no
-   longer is; when its report was published; and at which revision. The
-   small top padding sets their text on the lamp name's baseline. */
+/* Where the lamp is sold, or that it no longer is; when its report was
+   published; and at which revision. The small top padding sets their text
+   on the lamp name's baseline. */
 
-.reports tbody .maker,
+.reports tbody .buy,
 .reports tbody .date,
 .reports tbody .rev {
   padding-top: 0.125rem;
 }
 
-.reports .maker-name {
-  display: block;
-}
-
 .reports .store {
-  display: block;
-  margin-top: 0.25rem;
-  font-size: 0.8125rem;
   white-space: nowrap;
 }
 
@@ -585,24 +578,17 @@ hr {
   }
 
   .reports thead .lamp,
-  .reports thead .maker,
+  .reports thead .buy,
   .reports thead .date,
   .reports thead .rev {
     display: none;
   }
 
-  /* The maker and where to buy share a line under the lamp's name. */
-  .reports tbody .maker {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 0.75rem;
+  /* Where to buy goes on a line under the lamp's name. */
+  .reports tbody .buy {
     margin-top: 0.25rem;
     padding-top: 0;
-  }
-
-  .reports .store {
-    margin-top: 0;
+    font-size: 0.8125rem;
   }
 
   /* The date and the revision sit side by side above the figures, which
@@ -619,7 +605,7 @@ hr {
   }
 
   .reports tbody .lamp,
-  .reports tbody .maker,
+  .reports tbody .buy,
   .reports tbody .links {
     position: sticky;
     left: var(--inset);
