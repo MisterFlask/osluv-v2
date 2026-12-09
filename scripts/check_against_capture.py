@@ -51,6 +51,18 @@ INTENDED = [
             (b"<title>Osluv Assay</title>", b"<title>OSLUV Assay</title>"),
         ],
     },
+    {
+        "why": "the makers are named as they are now (report files' Manufacturer line; the old feed's Visium title)",
+        "undo": [
+            (b'<td class="acq-a">Aerolamp</td>', b'<td class="acq-a">Apollo Airtech</td>'),
+            (b'<td class="acq-a">Visium</td>', b'<td class="acq-a">Lit Thinking</td>'),
+            (b'<td class="acq-a">Nukit</td>', b'<td class="acq-a">Naomi Wu\'s Cyber Night-Market</td>'),
+            (b'<td class="acq-q">Manufacturer</td>\n\t\t\t\t\t\t\t\t\t\t<td class="acq-a">Beacon</td>',
+             b'<td class="acq-q">Manufacturer</td>\n\t\t\t\t\t\t\t\t\t\t<td class="acq-a">X</td>'),
+            (b"<title>Visium 1</title>\n                <pubDate>",
+             b"<title>Lit Thinking Visium 1</title>\n                <pubDate>"),
+        ],
+    },
 ]
 # Redesigned after the copy: the pages built from reports/templates/, and the
 # stylesheet. Only their presence is checked. The frozen pages in
