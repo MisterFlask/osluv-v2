@@ -155,13 +155,12 @@ class BuildsTheSite(FixtureSite):
             self.assertTrue((self.out / rel).is_file(), rel)
         self.assertEqual(self.read("index.html"), self.read("assay/index.html"))
 
-    def test_index_lists_newest_first_and_shows_revision(self):
+    def test_index_lists_newest_first(self):
         self.build()
         index = self.read("index.html")
         order = [index.index(f"&#x2F;assay&#x2F;{i}&#x2F;") for i in (ID_C, ID_B, ID_A)]
         self.assertEqual(order, sorted(order))  # C is newest; B before A on their shared day
         self.assertIn('<time datetime="2025-01-02">Jan 2, 2025</time>', index)
-        self.assertIn(">R12<", index)
         self.assertIn("Lamp B &amp; Co", index)
 
     def row(self, title):
@@ -208,15 +207,17 @@ class BuildsTheSite(FixtureSite):
         self.assertIn('<span class="store">Not currently sold</span>', self.row("Lamp B &amp; Co"))
         self.assertNotIn('class="store"', self.row("Lamp C"))  # not said either way
 
-    def test_date_and_revision_have_columns_of_their_own(self):
+    def test_date_has_a_column_of_its_own_and_revision_has_none(self):
         self.build()
         index = self.read("index.html")
         headings = re.findall(r'<th role="columnheader" scope="col" class="(\w+)"', index)
-        self.assertEqual(headings[:4], ["lamp", "buy", "date", "rev"])
+        self.assertEqual(headings[:3], ["lamp", "buy", "date"])
+        self.assertNotIn("rev", headings)
+        self.assertNotIn("Revision", index)
         self.assertEqual(headings[-1], "links")
         row = self.row("Lamp C")
         self.assertIn('<td role="cell" class="date" data-order="739253"><time datetime="2025-01-02">Jan 2, 2025</time></td>', row)
-        self.assertIn('<td role="cell" class="rev" data-order="12"><span class="revision">R12</span></td>', row)
+        self.assertNotIn(">R12<", row)
         self.assertNotIn("<time", re.search(r'<th role="rowheader".*?</th>', row, re.S).group(0))
 
     def test_index_says_how_each_lamp_was_set_up_for_the_test(self):
@@ -240,8 +241,8 @@ class BuildsTheSite(FixtureSite):
         self.build()
         rows = re.findall(r'<tr role="row">.*?</tr>', self.read("index.html"), re.S)
         self.assertEqual(len(rows), 1 + 3)
-        # lamp, where to buy, published, revision, the figures, links
-        self.assertEqual({len(re.findall(r"<t[hd] ", row)) for row in rows}, {4 + len(build.COLUMNS) + 1})
+        # lamp, where to buy, published, the figures, links
+        self.assertEqual({len(re.findall(r"<t[hd] ", row)) for row in rows}, {3 + len(build.COLUMNS) + 1})
 
     def test_index_loads_the_sorting_script_from_this_site(self):
         self.build("https://example.github.io/repo/reports")
@@ -324,7 +325,6 @@ class BuildsTheSite(FixtureSite):
         index = self.read("index.html")
         self.assertRegex(index, r'href="https:&#x2F;&#x2F;example\.github\.io&#x2F;repo&#x2F;reports/main\.css\?v=[0-9a-f]{12}"')
         self.assertIn('<meta property="og:url" content="https://example.github.io/repo/reports/">', index)
-        self.assertIn('<a href="/repo/reports/about/process">', index)
         old = self.read("assay/old/index.html")
         self.assertIn('href="https:&#x2F;&#x2F;example.github.io&#x2F;repo&#x2F;reports/"', old)
         self.assertIn('src="https://example.github.io/repo/reports/logo.png"', old)
@@ -411,6 +411,9 @@ class RefusesBrokenInput(FixtureSite):
         self.assertBuildFails("first line must be")
 
     def test_link_to_a_page_that_does_not_exist(self):
+        page = self.src / "pages" / "about" / "process.html"
+        page.write_text(page.read_text() + '<p><a href="https://reports.example.test/about/scoring">scoring</a></p>\n')
+        self.build()  # fine while the page is there
         (self.src / "pages" / "about" / "scoring.html").unlink()
         self.assertBuildFails("/about/scoring")
 

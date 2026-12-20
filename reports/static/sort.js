@@ -3,8 +3,7 @@
 // The page is complete without this: the table arrives in its published
 // order, newest first. Here each column heading becomes a button. The first
 // press sorts by that column, the second reverses it, the third returns to
-// the published order. Figures, dates and revisions start largest or
-// latest first; names start at A. Lamps with nothing in the column (no
+// the published order. Figures and dates start largest or latest first; names start at A. Lamps with nothing in the column (no
 // figure in the report) always come last.
 
 (function () {

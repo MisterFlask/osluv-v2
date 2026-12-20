@@ -144,7 +144,6 @@ class Assay:
             raise BuildError(f"{where}: date must be YYYY-MM-DD, got {raw['date']!r}") from None
         if not isinstance(raw["revision"], int) or isinstance(raw["revision"], bool) or raw["revision"] < 0:
             raise BuildError(f"{where}: revision must be a whole number (0 for R00), got {raw['revision']!r}")
-        self.revision_number = raw["revision"]
         self.revision = f"R{raw['revision']:02d}"
         # Optional: the page where the lamp can be bought, or false if it is no
         # longer sold; left out, the index says nothing either way.
@@ -427,7 +426,6 @@ def build_reports(src: Path, out: Path, base_url: str | None = None, main_url: s
     rows = "".join(
         templates.render("index_row.html", base_url=base_url, title=a.title, file_stem=a.file_stem,
                          store=store(a),
-                         revision=a.revision, revision_number=str(a.revision_number),
                          date_iso=a.date.isoformat(), date_number=str(a.date.toordinal()),
                          date=f"{a.date:%b} {a.date.day}, {a.date.year}",  # Jun 11, 2025
                          tested_as=a.tested_as, permalink=f"{base_url}/assay/{a.id}/",
@@ -435,10 +433,8 @@ def build_reports(src: Path, out: Path, base_url: str | None = None, main_url: s
         for a in listed)
     headings = "".join(templates.render("index_heading.html", key=key, heading=heading, detail=detail, tip=tip)
                        for key, heading, detail, _, tip in COLUMNS)
-    # "" at a host's root, "/repo/reports" when the site lives in a subdirectory.
-    base_path = urllib.parse.urlsplit(base_url).path.rstrip("/")
     index = templates.render("index.html", rows=rows, headings=headings,
-                             base_path=base_path, base_url=base_url, js_version=js_version)
+                             base_url=base_url, js_version=js_version)
     page("index.html", None, index)
     page("assay/index.html", None, index)  # the old site served the index here too
 

@@ -103,7 +103,7 @@ The build refuses to finish if a listed report is missing a file, and names the 
 
 ### The comparison on the index
 
-The index shows the reports side by side, one row per lamp. The columns are the lamp, where to buy it, when the report was published, its revision, and two figures from the "Quick Facts" box on a report's first page, each under the name the report gives it. A visitor can sort by the lamp, the date, the revision and each figure.
+The index shows the reports side by side, one row per lamp. The columns are the lamp, where to buy it, when the report was published, and two figures from the "Quick Facts" box on a report's first page, each under the name the report gives it. A visitor can sort by the lamp, the date and each figure.
 
 The figures are not typed in anywhere. The build reads them out of each report's `.html` file, so the index cannot disagree with the report it links to:
 
@@ -112,7 +112,7 @@ The figures are not typed in anywhere. The build reads them out of each report's
 | Total UVC optical power | "Total UVC Optical Power" |
 | Power above 240 nm | the percentage beside "Power above 240nm" |
 
-The line under a lamp's name saying how it was set up for the test is the bracketed line on the report's cover. The index does not name a lamp's maker: the names in the reports are those of the time of the test and several have since changed. The date and revision are the ones in `assays.json`, and the store page is the one given there.
+The line under a lamp's name saying how it was set up for the test is the bracketed line on the report's cover. The index does not name a lamp's maker: the names in the reports are those of the time of the test and several have since changed. The date is the one in `assays.json`, and the store page is the one given there.
 
 If a report does not contain one of these figures the build stops and names the report and the figure, rather than publish a gap nobody chose. The columns are the `COLUMNS` list near the top of `build.py`, and `FACTS` beneath it says where each figure is looked for; adding, removing or reordering a column is a change to those two and nothing else. A figure that some reports will never have goes in `OPTIONAL_FACTS`, and shows as a dash where it is missing.
 
