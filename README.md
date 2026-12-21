@@ -18,7 +18,7 @@ Source for the two Osluv websites:
 - Text is black and links are blue. No grey, off-black or translucent text.
 - Font sizes are in `rem` or `em`, never pixels, so the pages follow the reader's own font size.
 
-`tests/test_house_style.py` checks these. The report files in `reports/assays/` come from the report generator and are published as it wrote them, so they keep their own wording and styling.
+`tests/test_house_style.py` checks these. The report files in `reports/assays/` come from the report generator and are published as it wrote them (less one unsafe script, see below), so they keep their own wording and styling.
 
 ## Build
 
@@ -73,7 +73,7 @@ That writes `dist/pages`. To confirm the published site serves exactly that, fil
 python3 scripts/check_deployment.py dist/pages https://misterflask.github.io/osluv-v2
 ```
 
-The two sites link to each other by their own addresses: the main page's "Benchmarking for far-UVC devices" card goes to `reports.osluv.org`, and "Back to main site" on the reports goes to `www.osluv.org`. In the combined build both links are pointed at the copies published together, so a visitor stays on the one site.
+The two sites link to each other by their own addresses: the main page's "Compare far-UVC lamps" card goes to `reports.osluv.org`, and "Back to main site" on the reports goes to `www.osluv.org`. In the combined build both links are pointed at the copies published together, so a visitor stays on the one site.
 
 A Pages site can answer for one custom domain only, so this layout cannot by itself serve both `www.osluv.org` and `reports.osluv.org`; the separate `dist/www` and `dist/reports` builds are for hosting them under their own names.
 
@@ -93,9 +93,13 @@ A Pages site can answer for one custom domain only, so this layout cannot by its
    - `store`: the address of the page where the lamp can be bought, shown on the index as "Store page".
      Write `"store": false` for a lamp that is no longer sold, and the index says "Not currently sold".
      Left out, the index says nothing either way, so add one or the other once it is known.
-   - `notes`: HTML shown on the lamp's page in place of "No report metadata currently available."
+   - `caveats`: a list of plain sentences saying what in the report affects comparing this lamp with others
+     (a modified lamp, missing burn-in data). Shown on the lamp's page and under the comparison on the index.
+   - `notes`: HTML shown at the top of the lamp's page. Without it the feed says "No report metadata currently available."
    - `file_stem`: if the files are not named after the title.
-3. Run `python3 build.py`.
+3. Optionally add a photo of the lamp as `reports/static/lamps/<id>.jpg`, about 880 pixels on its longer side. The present
+   ones are the reports' own reference images. A lamp without one (the Beacon) has a page without a photo.
+4. Run `python3 build.py`.
 
 For a new revision of an existing report, add the new files, raise `revision`, and delete the old revision's files if they should stop being available.
 
@@ -103,14 +107,17 @@ The build refuses to finish if a listed report is missing a file, and names the 
 
 ### The comparison on the index
 
-The index shows the reports side by side, one row per lamp. The columns are the lamp, where to buy it, when the report was published, and two figures from the "Quick Facts" box on a report's first page, each under the name the report gives it. A visitor can sort by the lamp, the date and each figure.
+The index shows the reports side by side, one row per lamp. The columns are the lamp, where to buy it, when the report was published, and three figures a buyer can act on. Others, such as peak irradiance and the eye limit ratio, are left to the reports because a buyer can do nothing with them. A visitor can sort by the lamp, the date and each figure.
 
 The figures are not typed in anywhere. The build reads them out of each report's `.html` file, so the index cannot disagree with the report it links to:
 
-| Column | In the Quick Facts box |
+| Column | In the report |
 | --- | --- |
-| Total UVC optical power | "Total UVC Optical Power" |
-| Power above 240 nm | the percentage beside "Power above 240nm" |
+| Total UVC optical power | Quick Facts: "Total UVC Optical Power" |
+| 8-hour safe distance | Exposure Limits, "IES/ANSI Eye" table: the distance in the highlighted row, where 8 hours uses 100% of the limit |
+| Power above 240 nm | Quick Facts: the percentage beside "Power above 240nm" |
+
+A lamp's own page shows the same figures, plus the distance for skin and the electricity used where its report has them (`DETAILS` in `build.py`). Distances in feet are rounded up, so they are never closer than the report says.
 
 The line under a lamp's name saying how it was set up for the test is the bracketed line on the report's cover. The index does not name a lamp's maker: the names in the reports are those of the time of the test and several have since changed. The date is the one in `assays.json`, and the store page is the one given there.
 
@@ -171,4 +178,4 @@ After the switch, `migration/`, `scripts/` and `reports/legacy/` are history and
 ### Things inherited from the old site
 
 - **`reports/legacy/`** holds an old `rss.xml` and pages for two lamps (Ushio B1 and B1.5). The old server still answers for these, but its index, sitemap and feed do not mention them, and the report files those two pages link to are gone (they return 404 on the old server too). They are published as they are so that no address stops working. Deleting the folder removes them.
-- **The report files load code from other sites**: Plotly from `cdn.plot.ly`, MathJax and Pure CSS from `cdn.jsdelivr.net`, normalize.css from `cdnjs.cloudflare.com`, and a script from `polyfill.io`. In 2024 `polyfill.io` changed owners and was reported to be serving malicious code. The reference comes from the report generator, which is not in this repository, and is best removed there.
+- **The report files load code from other sites**: Plotly from `cdn.plot.ly`, MathJax and Pure CSS from `cdn.jsdelivr.net`, normalize.css from `cdnjs.cloudflare.com`, and a script from `polyfill.io`. In 2024 `polyfill.io` changed owners and was reported to be serving malicious code. The build takes that script out of the published copies and leaves the files in `assays/` as they are; the reference is still best removed from the report generator, which is not in this repository.

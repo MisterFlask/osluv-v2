@@ -36,6 +36,13 @@ from pathlib import Path
 # differs is reported.
 INTENDED = [
     {
+        "why": "the script the reports loaded from polyfill.io is taken out",
+        "undo": [
+            (b"<!-- polyfill.io script removed -->",
+             b'<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>'),
+        ],
+    },
+    {
         "why": "the logo is now served by the site itself instead of hotlinked from a Squarespace CDN",
         "undo": [
             (b'<img src="https:&#x2F;&#x2F;reports.osluv.org/logo.png" class="logo"/>',
@@ -139,6 +146,8 @@ def main(argv=None) -> int:
             rel = path.relative_to(args.site).as_posix()
             if rel in ADDED:
                 print(f"added on purpose: /{rel} ({ADDED[rel]})")
+            elif rel.startswith("lamps/"):
+                print(f"added on purpose: /{rel} (photo for the lamp's page)")
             else:
                 extra.append(rel)
 

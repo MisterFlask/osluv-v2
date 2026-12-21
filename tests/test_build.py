@@ -175,8 +175,8 @@ class BuildsTheSite(FixtureSite):
         self.assertEqual(headings, [build.escape(heading) for _, heading, *_ in build.COLUMNS])
         self.assertIn(f'style="--figures: {len(build.COLUMNS)}"', index)
         # In the order of the columns, exactly as the report prints them.
-        self.assertEqual(re.findall(r'data-value="([^"]*)"', self.row("Lamp A")), ["50.0", "1.6"])
-        self.assertEqual(re.findall(r'data-value="([^"]*)"', self.row("Lamp C")), ["25.0", "6.2"])
+        self.assertEqual(re.findall(r'data-value="([^"]*)"', self.row("Lamp A")), ["50.0", "1.368", "1.6"])
+        self.assertEqual(re.findall(r'data-value="([^"]*)"', self.row("Lamp C")), ["25.0", "1.368", "6.2"])
         self.assertIn('<span class="value">50.0<span class="unit"></span></span>', self.row("Lamp A"))
         self.assertIn('<span class="value">1.6<span class="unit">%</span></span>', self.row("Lamp A"))
         self.assertNotIn('class="value blank"', index)
@@ -188,7 +188,7 @@ class BuildsTheSite(FixtureSite):
         with mock.patch.object(build, "OPTIONAL_FACTS", {"above_240"}):
             self.build()
         row = self.row("Lamp B &amp; Co")
-        self.assertEqual(re.findall(r'data-value="([^"]*)"', row), ["100.0"])
+        self.assertEqual(re.findall(r'data-value="([^"]*)"', row), ["100.0", "1.368"])
         self.assertEqual(row.count('<span class="value blank">&mdash;</span>'), 1)
         self.assertNotIn('class="value blank"', self.row("Lamp A"))
 
@@ -346,7 +346,61 @@ class BuildsTheSite(FixtureSite):
         self.save()
         self.build()
         self.assertIn("<p>Measured twice.</p>", self.read(f"assay/{ID_A}/index.html"))
-        self.assertIn("<p>No notes.</p>", self.read(f"assay/{ID_B}/index.html"))
+        # The default is for the feed; a page without notes just leaves them out.
+        self.assertNotIn("No notes.", self.read(f"assay/{ID_B}/index.html"))
+        self.assertIn("No notes.", self.read("atom.xml"))
+
+    def test_lamp_page_gives_its_figures(self):
+        name = f"lamp a--{ID_A}--R00"
+        skin = ("<h3>IES/ANSI Skin</h3><table><tr><td>0.804m</td><td>1</td><td>1</td><td>100.0%</td></tr></table>"
+                "<b>Power Draw</b> (avg, real)</td>\n<td>12.9W <i>RMS</i></td></body>")
+        (self.src / "assays" / f"{name}.html").write_text(
+            self.reports[name].replace("</body>", skin), encoding="utf-8")
+        self.build()
+        figures = [re.findall(r'class="figure">([^<]*)<', self.read(f"assay/{i}/index.html")) for i in (ID_A, ID_B)]
+        self.assertEqual(figures[0], ["50.0\u00a0mW", "1.368\u00a0m (4.5\u00a0ft)", "1.6%",
+                                      "0.804\u00a0m (2.7\u00a0ft)", "12.9\u00a0W"])
+        self.assertEqual(len(figures[1]), 3)  # what a report lacks is left out
+
+    def test_feet_never_round_to_closer_than_the_report_says(self):
+        for meters, feet in (("1", "3.3"), ("1.368", "4.5"), ("2.523", "8.3"), ("0.413", "1.4"), ("3.048", "10.0")):
+            self.assertEqual(build.feet(meters), feet)
+            self.assertGreaterEqual(float(feet) * 0.3048 + 1e-9, float(meters))
+
+    def test_distance_is_not_taken_from_a_later_table(self):
+        name = f"lamp a--{ID_A}--R00"
+        text = self.reports[name].replace("<td>100.0%</td>", "<td>90.0%</td>").replace(
+            "</body>", "<h3>IES/ANSI Skin</h3><table><tr><td>0.804m</td><td>1</td><td>1</td><td>100.0%</td></tr></table></body>")
+        (self.src / "assays" / f"{name}.html").write_text(text, encoding="utf-8")
+        self.assertBuildFails(name, "8-hour safe distance")
+
+    def test_caveats_are_on_the_index_and_the_lamps_page(self):
+        self.build()
+        self.assertNotIn("Differences between the tests", self.read("index.html"))
+        self.assays[0]["caveats"] = ["Ran at <12 V.", "No warm-up data."]
+        self.save()
+        self.build()
+        self.assertIn("Lamp A</a>: Ran at &lt;12 V. No warm-up data.</li>", self.read("index.html"))
+        self.assertIn("<li>Ran at &lt;12 V.</li>", self.read(f"assay/{ID_A}/index.html"))
+        self.assertNotIn("About this test", self.read(f"assay/{ID_B}/index.html"))
+
+    def test_photo_is_shown_when_there_is_one(self):
+        (self.src / "static" / "lamps").mkdir()
+        (self.src / "static" / "lamps" / f"{ID_A}.jpg").write_bytes(b"jpg")
+        self.build()
+        self.assertIn(f"/lamps/{ID_A}.jpg", self.read(f"assay/{ID_A}/index.html"))
+        self.assertNotIn("<img class=\"photo\"", self.read(f"assay/{ID_B}/index.html"))
+
+    def test_polyfill_script_is_taken_out_of_published_reports_only(self):
+        source = self.src / "assays" / f"lamp a--{ID_A}--R00.html"
+        source.write_text(source.read_text(encoding="utf-8").replace(
+            "</head>", '<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>'
+                       '<script src="https://cdn.example.test/keep.js"></script></head>'), encoding="utf-8")
+        self.build()
+        published = self.read(f"static/assay/{source.name}")
+        self.assertNotIn("https://polyfill.io", published)
+        self.assertIn("keep.js", published)
+        self.assertIn("https://polyfill.io", source.read_text(encoding="utf-8"))
 
     def test_unlisted_report_files_are_published_and_reported(self):
         (self.src / "assays" / f"lamp a--{ID_A}--R99.html").write_text("<html><head></head></html>")
@@ -391,7 +445,8 @@ class RefusesBrokenInput(FixtureSite):
         for field, value, message in (("date", "05/24/2024", "YYYY-MM-DD"), ("id", "not-a-uuid", "UUID"),
                                       ("revision", "R03", "whole number"), ("title", " ", "title is empty"),
                                       ("store", "shop.example.test/lamp", "store must be"),
-                                      ("store", None, "store must be")):
+                                      ("store", None, "store must be"),
+                                      ("caveats", "one string", "caveats must be")):
             with self.subTest(field):
                 saved = dict(self.assays[0])
                 self.assays[0][field] = value

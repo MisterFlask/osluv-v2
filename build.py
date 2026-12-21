@@ -39,6 +39,7 @@ import re
 import shutil
 import sys
 import urllib.parse
+from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -49,10 +50,11 @@ PAGE_TITLE = re.compile(r"\A<!--\s*title:\s*(.+?)\s*-->\n")
 LINK = re.compile(r"""\b(?:href|src)\s*=\s*"([^"]*)\"""")
 REPORT_SUFFIXES = (".html", ".ies", "-spectrum.csv")
 
-# The comparison on the index: one column for each of these figures from
+# The comparison on the index: only figures a buyer can act on. Two are from
 # the "Quick Facts" box on a report's first page, under the name the report
-# gives it. The box has other figures too (peak irradiance, the eye limit);
-# they are in the reports but not compared here.
+# gives them; the distance is the highlighted row of the report's ANSI/IES eye
+# table. The reports have other figures too (peak irradiance, the eye limit
+# ratio), left out here because a buyer can do nothing with them.
 # To add, drop or reorder a column, change this list; FACTS below says where
 # in a report each value is found.
 #   key, heading, the heading's second line (HTML), unit printed after the value,
@@ -63,7 +65,11 @@ REPORT_SUFFIXES = (".html", ".ies", "-spectrum.csv")
 COLUMNS = [
     ("output",    "Total UVC optical power",               "mW",                   "",
      "All the ultraviolet light the lamp gives off, from 200 to 400\u00a0nm, "
-     "measured once it has warmed up and its output has stabilized."),
+     "as the reports give it for a warmed-up lamp."),
+    ("distance",  "8-hour safe distance",                  "ANSI/IES eye limit",   "\u00a0m",
+     "The closest you can stay for 8 hours in the brightest part of the beam "
+     "without going over the ANSI/IES exposure limit for eyes. It is for one "
+     "lamp on its own."),
     ("above_240", "Power above 240\u00a0nm",                "share of total",       "%",
      "The share of the lamp\u2019s output at wavelengths above 240\u00a0nm. Most "
      "of it is 240\u2013300\u00a0nm light, which counts far more toward the ANSI/IES "
@@ -75,13 +81,33 @@ COLUMNS = [
 # number as the report prints it.
 _NUMBER = rb"(\d+(?:\.\d+)?)"
 _QUICK_FACTS = (b"<b>Quick Facts</b>", 4000)
+# The row of an exposure table where 8 hours uses exactly 100% of the limit.
+# It must be in the table that follows the opening text, not a later one.
+_LIMIT_ROW = (rb"(?s)\A(?:(?!</table>).)*?<td>" + _NUMBER +
+              rb"m</td>\s*<td>[^<]*</td>\s*<td>[^<]*</td>\s*<td>100\.0%</td>")
 FACTS = {
     "output":    (*_QUICK_FACTS, rb"Total UVC Optical Power</td>\s*<td>" + _NUMBER + rb"mW<"),
+    "distance":  (b"<h3>IES/ANSI Eye</h3>", 8000, _LIMIT_ROW),
     "above_240": (*_QUICK_FACTS, rb"Power above 240nm</td>\s*<td>[^<(]*\(" + _NUMBER + rb"%\)"),
 }
 # Figures a report may go without, which then show as a dash. None at
 # present: every report has all of its Quick Facts.
 OPTIONAL_FACTS: set = set()
+# Figures shown only on a lamp's own page, and only where its report has them:
+# key, heading, unit, what it means, and where the report has it.
+DETAILS = [
+    ("skin_distance", "8-hour distance for skin", "\u00a0m",
+     "The same distance for the ANSI/IES skin limit. The eye distance is the one to plan around.",
+     (b"<h3>IES/ANSI Skin</h3>", 8000, _LIMIT_ROW)),
+    ("electricity", "Electricity used", "\u00a0W",
+     "The power the lamp drew from the outlet during the test, including its power supply.",
+     (b"Power Draw", 1500, rb"(?s)\(avg, real\).{0,200}?>\s*" + _NUMBER + rb"\s*W")),
+]
+# A script the report generator adds from polyfill.io, a domain that changed
+# hands in 2024 and was reported to serve malicious code. The reports do not
+# need it in any current browser, so it is taken out as they are published.
+POLYFILL = re.compile(rb"""<script[^>]*\bsrc=["'][^"']*polyfill\.io/[^"']*["'][^>]*>\s*</script>""")
+POLYFILL_REMOVED = b"<!-- polyfill.io script removed -->"
 # The line under the lamp's name on a report's cover: how the lamp was set up
 # for the test, when the report says.
 TESTED_AS = (b"REPORT OF TEST</h3>", 800, rb"</h1>\s*<h2[^>]*>([^<]*)</h2>")
@@ -153,6 +179,12 @@ class Assay:
             raise BuildError(f"{where}: store must be the address of the page where the lamp is sold "
                              f"(https://...), or false if it is no longer sold; got {self.store!r}")
         self.file_stem = raw.get("file_stem") or f"{self.title.lower()}--{self.id}--{self.revision}"
+        # Optional: what the report says about its test that matters when
+        # comparing lamps, each a sentence of plain text.
+        self.caveats = raw.get("caveats", [])
+        if not isinstance(self.caveats, list) or not all(isinstance(c, str) and c.strip() for c in self.caveats):
+            raise BuildError(f"{where}: caveats must be a list of sentences, got {self.caveats!r}")
+        self.own_notes = bool(raw.get("notes"))  # the default is only for the feed
         self.notes = (raw.get("notes") or default_notes).strip() + "\n"
 
     @property
@@ -187,7 +219,8 @@ def read_report(path: Path):
     tested_as = html.unescape(find_in_report(data, TESTED_AS) or "").strip()
     if tested_as.startswith("("):  # the cover prints it in brackets
         tested_as = tested_as[1:-1] if tested_as.endswith(")") else tested_as[1:]
-    return facts, tested_as.strip()
+    details = {key: find_in_report(data, where) for key, _, _, _, where in DETAILS}
+    return facts, tested_as.strip(), details
 
 
 def read_json(path: Path):
@@ -215,7 +248,7 @@ def load_assays(src: Path, default_notes: str) -> list[Assay]:
             raise BuildError(
                 f"{assay.title} ({assay.revision}) is listed in assays.json but these files are not in "
                 f"{src / 'assays'}:\n  " + "\n  ".join(absent))
-        assay.facts, assay.tested_as = read_report(src / "assays" / assay.files[0])
+        assay.facts, assay.tested_as, assay.details = read_report(src / "assays" / assay.files[0])
     return assays
 
 
@@ -315,6 +348,23 @@ def sitemap(base_url: str, pages: list[str], assays: list[Assay]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def feet(meters: str) -> str:
+    """A distance in feet to one decimal, rounded up: never closer than the report says."""
+    return str((Decimal(meters) / Decimal("0.3048")).quantize(Decimal("0.1"), rounding=ROUND_CEILING))
+
+
+def remove_polyfill(directory: Path) -> int:
+    """Take the polyfill.io script out of the published copies of the reports."""
+    count = 0
+    for path in sorted(directory.glob("*.html")):
+        data = path.read_bytes()
+        cleaned = POLYFILL.sub(POLYFILL_REMOVED, data)
+        if cleaned != data:
+            path.write_bytes(cleaned)
+            count += 1
+    return count
+
+
 def analytics_snippet(analytics_id: str) -> bytes:
     return (
         '<!-- Google tag (gtag.js) -->'
@@ -395,6 +445,7 @@ def build_reports(src: Path, out: Path, base_url: str | None = None, main_url: s
         rebase_legacy(src / "legacy", out, site["base_url"].rstrip("/"), base_url)
     copy_tree(src / "static", out)
     copy_tree(src / "assays", out / "static" / "assay")
+    remove_polyfill(out / "static" / "assay")
 
     generated: set = set()
 
@@ -433,15 +484,41 @@ def build_reports(src: Path, out: Path, base_url: str | None = None, main_url: s
         for a in listed)
     headings = "".join(templates.render("index_heading.html", key=key, heading=heading, detail=detail, tip=tip)
                        for key, heading, detail, _, tip in COLUMNS)
-    index = templates.render("index.html", rows=rows, headings=headings,
+    meanings = "".join(templates.render("index_meaning.html", heading=heading, tip=tip)
+                       for _, heading, _, _, tip in COLUMNS)
+    items = "".join(templates.render("index_difference.html", permalink=f"{base_url}/assay/{a.id}/",
+                                     title=a.title, caveats=" ".join(a.caveats)) for a in listed if a.caveats)
+    differences = templates.render("index_differences.html", items=items) if items else ""
+    index = templates.render("index.html", rows=rows, headings=headings, meanings=meanings, differences=differences,
                              base_url=base_url, js_version=js_version)
     page("index.html", None, index)
     page("assay/index.html", None, index)  # the old site served the index here too
 
+    def facts(a: Assay) -> str:
+        known = [(key, heading, unit, tip, a.facts[key]) for key, heading, _, unit, tip in COLUMNS]
+        known += [(key, heading, unit, tip, a.details[key]) for key, heading, unit, tip, _ in DETAILS]
+        shown = []
+        for key, heading, unit, tip, value in known:
+            if value is None:
+                continue
+            text = value + (unit or "\u00a0mW")
+            if key.endswith("distance"):
+                text += f" ({feet(value)}\u00a0ft)"
+            shown.append(templates.render("assay_fact.html", heading=heading, value=text, tip=tip))
+        return "".join(shown)
+
     for a in assays:
+        caveats = "".join(f"\t\t\t<li>{escape(c)}</li>\n" for c in a.caveats)
         page(f"assay/{a.id}/index.html", a.title,
              templates.render("assay.html", base_url=base_url, site_title=site["title"], title=a.title,
-                              file_stem=a.file_stem, notes=a.notes))
+                              file_stem=a.file_stem, notes=a.notes if a.own_notes else "", facts=facts(a),
+                              caveats=templates.render("assay_caveats.html", items=caveats) if caveats else "",
+                              tested_as=f"Tested as: {a.tested_as}. " if a.tested_as else "",
+                              date_iso=a.date.isoformat(), date=f"{a.date:%B} {a.date.day}, {a.date.year}",
+                              store=f"\t\t<p>{store(a).strip()}</p>\n" if store(a) else "",
+                              photo=templates.render("assay_photo.html", base_url=base_url, id=a.id, title=a.title)
+                              if (src / "static" / "lamps" / f"{a.id}.jpg").is_file() else "",
+                              report_size=f"{max(1, round((src / 'assays' / a.files[0]).stat().st_size / 1e6))} MB"))
 
     pages = []
     for path in sorted((src / "pages").rglob("*.html")):

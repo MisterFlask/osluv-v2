@@ -1,10 +1,18 @@
 <a href="{{ base_url }}/" class="crumb">{{ site_title }}</a>
 <h1>{{ title }}</h1>
 
-{{ notes | safe }}
+<div class="lamp-page">
+	<div>
+{{ notes | safe }}		<dl class="facts">
+{{ facts | safe }}		</dl>
+{{ caveats | safe }}		<p class="tested">{{ tested_as }}Report published <time datetime="{{ date_iso }}">{{ date }}</time>. <a href="{{ base_url }}/about/process/">How we test lamps</a></p>
+{{ store | safe }}	</div>
+{{ photo | safe }}</div>
 
 <div class="links">
-	<a href="{{ base_url }}/static/assay/{{ file_stem }}.html" class="primary">View the current report</a>
-	<a href="{{ base_url }}/static/assay/{{ file_stem }}.ies">Download the latest IES file</a>
-	<a href="{{ base_url }}/static/assay/{{ file_stem }}-spectrum.csv">Download the latest spectrum data</a>
+	<a href="{{ base_url }}/static/assay/{{ file_stem }}.html" class="primary">View the full report ({{ report_size }})</a>
+	<a href="{{ base_url }}/static/assay/{{ file_stem }}.ies">Download the IES file</a>
+	<a href="{{ base_url }}/static/assay/{{ file_stem }}-spectrum.csv">Download the spectrum data</a>
+	<a href="https://illuminate.osluv.org/?preview_lamp={{ title }}" target="_blank" rel="noopener noreferrer">Simulate in Illuminate <svg class="external" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 </div>
+<p class="note">The full report is a large file and is easiest to read on a computer.</p>

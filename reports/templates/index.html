@@ -1,7 +1,7 @@
-<h1>Osluv Reports</h1>
+<h1>Compare far-UVC lamps</h1>
 
-<p>This website hosts the photo/radio/goniometric assay reports the Osluv project produces about UVC luminaires. Completed and published reports are listed below.</p>
-<p>Email <a href="mailto:contact@osluv.org">contact@osluv.org</a> for questions about Osluv's testing process; to request a report for a luminaire; or to raise an issue with a published report.</p>
+<p>Osluv measures far-UVC lamps in its own lab, all with the same instrument and method, so you can compare them side by side. Choose a lamp's name for a summary, or open its full report.</p>
+<p><a href="{{ base_url }}/about/process/">How we test lamps</a></p>
 
 <!-- The stylesheet lays the rows out itself, differently at each screen
      width, so the roles are what keeps this a table for screen readers.
@@ -21,6 +21,12 @@
 	</table>
 </div>
 
-<p class="note">These figures are from the Quick Facts on the first page of each report. The reports give them as measured once the lamp had warmed up and its output had settled.</p>
+<h2>How to read the figures</h2>
+<dl class="meanings">
+{{ meanings | safe }}</dl>
+<p>More power cleans the air faster, but it also means keeping a greater distance. A lamp that suits a high ceiling can be too strong for a desk.</p>
+
+{{ differences | safe }}
+<p>Email <a href="mailto:contact@osluv.org">contact@osluv.org</a> with questions about the testing, to request a report on a lamp, or to raise an issue with a published report.</p>
 
 <script src="{{ base_url }}/sort.js?v={{ js_version }}" defer></script>

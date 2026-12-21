@@ -220,13 +220,10 @@ svg {
 }
 
 
-/* Focus areas: what the tagline means in practice. A plain row under it,
-   lighter than the tool cards that follow. */
+/* Focus areas: what the tagline means in practice. A plain row, lighter
+   than the tool cards above it. */
 
 .focus-areas {
-  margin-top: 2.5rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--rule);
   list-style: none;
 }
 
