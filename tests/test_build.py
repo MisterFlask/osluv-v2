@@ -616,6 +616,23 @@ class RealSite(unittest.TestCase):
                 self.assertEqual(external, [])
                 self.assertNotIn("<script", html)
 
+    def test_home_page_charts_every_lamp_from_its_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            build.build_www(ROOT / "www", Path(tmp) / "www")
+            home = (Path(tmp) / "www" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn(build.LAMPS_HERE, home)
+        rows = re.findall(r'<th scope="row">(.*?)</th>\s*<td class="bar"><span style="width: ([\d.]+)%"></span></td>'
+                          r"\s*<td>(\d+)\u00a0mW</td>\s*<td>([\d.]+)\u00a0m</td>", home)
+        assays = {a.title: a.facts for a in build.load_assays(ROOT / "reports", "")}
+        self.assertEqual(sorted(name for name, *_ in rows), sorted(assays))
+        widths = [float(width) for _, width, _, _ in rows]
+        self.assertEqual(widths[0], 100)
+        self.assertEqual(widths, sorted(widths, reverse=True))
+        for name, _, power, distance in rows:
+            self.assertAlmostEqual(float(power), float(assays[name]["output"]), delta=0.5)
+            self.assertGreaterEqual(float(distance), float(assays[name]["distance"]))
+            self.assertLess(float(distance), float(assays[name]["distance"]) + 0.1)
+
     def test_schools_page_links_home(self):
         # The home page does not link to it yet: the page is a draft.
         self.assertIn('href="../"', (ROOT / "www" / "schools" / "index.html").read_text(encoding="utf-8"))

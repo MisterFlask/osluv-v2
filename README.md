@@ -4,7 +4,7 @@ Source for the two Osluv websites:
 
 | Site | Source | What it is |
 | --- | --- | --- |
-| `www.osluv.org` | [`www/`](www/) | Two static pages: the home page and `schools/`, a draft list of schools that use far-UVC, each linked to its source. Nothing links to `schools/` yet. Plain HTML and CSS, no JavaScript. The build copies them as they are, apart from adding a fingerprint to the stylesheet's address so browsers never pair a new page with a cached old stylesheet. |
+| `www.osluv.org` | [`www/`](www/) | Two static pages: the home page and `schools/`, a draft list of schools that use far-UVC, each linked to its source. Nothing links to `schools/` yet. Plain HTML and CSS, no JavaScript. The build copies them as they are, apart from filling in the home page's chart of lamps from the reports and adding a fingerprint to the stylesheet's address so browsers never pair a new page with a cached old stylesheet. |
 | `reports.osluv.org` | [`reports/`](reports/) | Lamp assay reports. Pages are generated from a list of reports and a few templates. |
 
 `illuminate.osluv.org` is a separate application with its own repository and is not part of this one.
@@ -19,6 +19,11 @@ Source for the two Osluv websites:
 - Font sizes are in `rem` or `em`, never pixels, so the pages follow the reader's own font size.
 
 `tests/test_house_style.py` checks these. The report files in `reports/assays/` come from the report generator and are published as it wrote them (less one unsafe script, see below), so they keep their own wording and styling.
+
+### Pictures on the home page
+
+- `www/img/hardware.webp` is a render of the published design files: the housing in [OpenLuminaire-Hardware](https://github.com/OSLUV/OpenLuminaire-Hardware) (`v4/mechanical/printable_files/housing.step`) and the board in [OpenExcimer-Hardware](https://github.com/OSLUV/OpenExcimer-Hardware) (`output/OSLUV.step`). The housing file has no emitter, so the violet window was added. A photo of a real lamp would be better.
+- `www/img/illuminate.webp` is a screenshot of the example that Illuminate offers when it opens.
 
 ## Build
 
@@ -103,7 +108,7 @@ A Pages site can answer for one custom domain only, so this layout cannot by its
 
 For a new revision of an existing report, add the new files, raise `revision`, and delete the old revision's files if they should stop being available.
 
-The build refuses to finish if a listed report is missing a file, and names the file. The index, the lamp's page, the Atom feed and the sitemap all come from `assays.json`; nothing else needs editing.
+The build refuses to finish if a listed report is missing a file, and names the file. The index, the lamp's page, the Atom feed and the sitemap all come from `assays.json`; nothing else needs editing. So does the chart of lamps on the home page, which `lamp_rows` in `build.py` writes.
 
 ### The comparison on the index
 

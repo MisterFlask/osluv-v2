@@ -6,8 +6,9 @@
     python3 build.py --pages https://example.github.io/repo   # dist/pages: both sites as one
 
 www/ is published as it is, except that its pages load styles.css under an
-address that changes with the stylesheet's contents (see build_www). The
-reports site is generated from:
+address that changes with the stylesheet's contents (see build_www), and that
+the home page's chart of lamps is filled in from the reports (see lamp_rows).
+The reports site is generated from:
 
     reports/site.json      base URL, site title, analytics id, main site's address
     reports/assays.json    the published reports: id, title, date, revision,
@@ -39,7 +40,7 @@ import re
 import shutil
 import sys
 import urllib.parse
-from decimal import ROUND_CEILING, Decimal
+from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -111,6 +112,8 @@ POLYFILL_REMOVED = b"<!-- polyfill.io script removed -->"
 # The line under the lamp's name on a report's cover: how the lamp was set up
 # for the test, when the report says.
 TESTED_AS = (b"REPORT OF TEST</h3>", 800, rb"</h1>\s*<h2[^>]*>([^<]*)</h2>")
+# Where the home page's chart of lamps goes in www/index.html.
+LAMPS_HERE = "<!-- lamps: build.py writes one row per report here -->"
 
 
 class BuildError(Exception):
@@ -553,8 +556,34 @@ def fingerprint(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
 
 
-def build_www(src: Path, out: Path) -> int:
-    """Copy the main site, adding a fingerprint to its stylesheet's address.
+def lamp_rows(assays: list[Assay], indent: str) -> str:
+    """The home page's chart: a table row per report, the most powerful lamp first.
+
+    Power is rounded to a whole mW and the distance up to 0.1 m, so it is
+    never closer than the report says. The bars are to scale with the first.
+    """
+    ranked = sorted(assays, key=lambda a: Decimal(a.facts["output"]), reverse=True)
+    rows = []
+    for assay in ranked:
+        power, distance = Decimal(assay.facts["output"]), Decimal(assay.facts["distance"])
+        width = (100 * power / Decimal(ranked[0].facts["output"])).quantize(Decimal("0.1"))
+        rows += [
+            "<tr>",
+            f'  <th scope="row">{html.escape(assay.title)}</th>',
+            f'  <td class="bar"><span style="width: {width}%"></span></td>',
+            f"  <td>{power.quantize(Decimal('1'), rounding=ROUND_HALF_UP)}\u00a0mW</td>",
+            f"  <td>{distance.quantize(Decimal('0.1'), rounding=ROUND_CEILING)}\u00a0m</td>",
+            "</tr>",
+        ]
+    return ("\n" + indent).join(rows)
+
+
+def build_www(src: Path, out: Path, reports: Path = ROOT / "reports") -> int:
+    """Copy the main site, filling in its chart of lamps from the reports and
+    adding a fingerprint to its stylesheet's address.
+
+    The rows of the chart replace the comment LAMPS_HERE in index.html, so
+    the home page cannot disagree with the reports.
 
     Hosts let browsers cache the stylesheet for a while (GitHub Pages: ten
     minutes), so a browser can show a new page with the old styles. The
@@ -567,6 +596,12 @@ def build_www(src: Path, out: Path) -> int:
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(src, out)
+    home = out / "index.html"
+    text = home.read_text(encoding="utf-8")
+    marker = re.search(r"( *)" + re.escape(LAMPS_HERE), text)
+    if marker:
+        rows = lamp_rows(load_assays(reports, ""), marker.group(1))
+        home.write_bytes(text.replace(LAMPS_HERE, rows).encode("utf-8"))
     css = src / "styles.css"
     if css.is_file():
         version = fingerprint(css)
@@ -598,7 +633,7 @@ def build_pages(www: Path, reports: Path, out: Path, base_url: str) -> dict:
     if (www / "reports").exists():
         raise BuildError(f"{www / 'reports'} would collide with the reports site in the combined layout")
     home = parts.path.rstrip("/") + "/"  # "/" on a domain of its own, "/repo/" on example.github.io/repo
-    files = build_www(www, out)
+    files = build_www(www, out, reports)
 
     # Links from the main site to the reports site's own address lead to the
     # copy under /reports/ instead.
