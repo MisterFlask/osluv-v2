@@ -1,4 +1,4 @@
-<h1>Compare far-UVC lamps</h1>
+<h1>Compare <span class="nowrap">far-UVC</span> lamps</h1>
 
 <p>Osluv measures far-UVC lamps in its own lab, all with the same instrument and method, so you can compare them side by side. Choose a lamp's name for a summary, or open its full report.</p>
 
@@ -20,12 +20,21 @@
 	</table>
 </div>
 
-<h2>How to read the figures</h2>
-<dl class="meanings">
+<section class="row">
+	<h2>How to read the figures</h2>
+	<div>
+		<dl class="meanings">
 {{ meanings | safe }}</dl>
-<p>More power cleans the air faster, but it also means keeping a greater distance. A lamp that suits a high ceiling can be too strong for a desk.</p>
+		<p>More power cleans the air faster, but it also means keeping a greater distance. A lamp that suits a high ceiling can be too strong for a desk.</p>
+	</div>
+</section>
 
 {{ differences | safe }}
-<p>Email <a href="mailto:contact@osluv.org">contact@osluv.org</a> with questions about the testing, to request a report on a lamp, or to raise an issue with a published report.</p>
+<section class="row">
+	<h2>Questions</h2>
+	<div>
+		<p>Email <a href="mailto:contact@osluv.org">contact@osluv.org</a> with questions about the testing, to request a report on a lamp, or to raise an issue with a published report.</p>
+	</div>
+</section>
 
 <script src="{{ base_url }}/sort.js?v={{ js_version }}" defer></script>
